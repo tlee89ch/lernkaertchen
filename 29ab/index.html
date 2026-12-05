@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernkärtchen</title>
+<style>
+:root{--ink:#121826;--mut:#667085;--line:#E7E9EF;--bg:#F4F6FB;--surf:#fff;--pri:#3E63DD;--pri-d:#3355C2;--pri2:#EEF2FF;--red:#E5484D;
+--a:#15803D;--a1:#22C55E;--a3:#ECFDF3;--b:#B45309;--b1:#F59E0B;--b3:#FFF7E6;--g:#6D28D9;--g1:#8B5CF6;--g3:#F4EFFF;--ok:#16A34A;--ok-d:#15803D;--okbg:#ECFDF3;--bad:#E5484D;--badbg:#FEF3F2;
+--fs:16px;--r:22px;--sh:0 1px 2px rgba(16,24,40,.04),0 12px 32px -8px rgba(16,24,40,.10)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:ui-sans-serif,system-ui,-apple-system,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:var(--fs);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1200px 500px at 10% -10%,#E6ECFF 0%,transparent 60%),radial-gradient(900px 400px at 110% 0%,#F1EAFF 0%,transparent 55%),var(--bg);background-attachment:fixed;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select{font:inherit;color:inherit}
+b,strong{font-weight:650}
+.hidden{display:none!important}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* App-Leiste */
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.75);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid rgba(231,233,239,.8)}
+.bar{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 20px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(140deg,#6C8BFF,#3E63DD 60%,#2F4FC0);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;box-shadow:0 6px 16px -4px rgba(62,99,221,.5);flex:none}
+.brand h1{font-size:1.02em;margin:0;letter-spacing:-.015em;white-space:nowrap}
+.brand .sub{color:var(--mut);font-size:.78em;white-space:nowrap}
+.tools{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:.9em;font-weight:560;text-decoration:none;color:var(--ink);transition:background .15s,border-color .15s,box-shadow .15s,transform .1s;min-height:40px}
+.btn:hover{border-color:#CDD2DC;background:#FAFBFD}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,.in:focus-visible,.cbox:focus{outline:none;box-shadow:0 0 0 4px rgba(62,99,221,.18);border-color:var(--pri)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 6px 14px -6px rgba(62,99,221,.6)}
+.btn.pri:hover{background:var(--pri-d)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 6px 14px -6px rgba(22,163,74,.55)}
+.btn.ok:hover{background:var(--ok-d)}
+.btn.big{padding:12px 22px;font-size:1em;min-height:48px}
+.btn.sm{padding:5px 12px;min-height:34px;font-size:.85em}
+.btn.icon{width:40px;padding:0;border-radius:50%}
+.btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+.btn.on{background:var(--pri2);border-color:#C7D2FE;color:var(--pri)}
+.btn .badge{background:var(--pri2);color:var(--pri);border-radius:999px;padding:0 7px;font-size:.8em;font-weight:700}
+#bStack{display:none}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:.74em;font-weight:650;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.lv-a{color:var(--a);background:var(--a3)} .lv-b{color:var(--b);background:var(--b3)} .lv-g{color:var(--g);background:var(--g3)}
+.tag{color:var(--red);background:#FEF0F0}
+.topic{color:var(--pri);background:var(--pri2)}
+/* Meilenstein-Ringe */
+.miles{display:flex;gap:10px;align-items:center;flex:none}
+.mile{display:flex;align-items:center;gap:7px}
+.ring{position:relative;width:42px;height:42px;flex:none}
+.ring svg{width:42px;height:42px;transform:rotate(-90deg)}
+.ring .tr{stroke:#ECEEF3}
+.ring .pg{transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.ring .sym{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:1em}
+.mile .mt{display:flex;flex-direction:column;line-height:1.15}
+.mile .dots{display:flex;gap:3px;margin-top:3px}
+.mile .dots i{width:6px;height:6px;border-radius:50%;background:#E3E6EC}
+.mile .cnt{font-size:.78em;color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+.mile.off{opacity:.35}
+.mile.a .pg{stroke:var(--a1)} .mile.a .sym{color:var(--a)} .mile.a .dots i.on{background:var(--a1)}
+.mile.b .pg{stroke:var(--b1)} .mile.b .sym{color:var(--b)} .mile.b .dots i.on{background:var(--b1)}
+.mile.g .pg{stroke:var(--g1)} .mile.g .sym{color:var(--g)} .mile.g .dots i.on{background:var(--g1)}
+/* Tagesziel */
+.dbar{max-width:1240px;margin:12px auto 0;padding:0 20px}
+.dbar .in2{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 16px;font-size:.86em;flex-wrap:wrap}
+.dbar .prog{flex:1;min-width:100px;max-width:320px;height:8px;background:#ECEEF3;border-radius:99px;overflow:hidden}
+.dbar .prog i{display:block;height:100%;background:linear-gradient(90deg,#6C8BFF,var(--pri));border-radius:99px;width:0;transition:width .6s}
+/* Hauptbereich */
+main{display:grid;grid-template-columns:236px minmax(0,1fr);gap:22px;padding:16px 20px 28px;max-width:1240px;margin:0 auto}
+.side h3,.sgrid h3{font-size:.7em;margin:0 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+.panel{background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.panel+.panel{margin-top:12px}
+.pile{position:relative;margin:10px 0 6px}
+.pile .pc{position:absolute;left:2px;width:198px;height:112px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(16,24,40,.05);padding:16px 14px 12px;font-size:.82em;overflow:hidden;transition:transform .2s}
+.pile .pc::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--lc)}
+.pile .pc.top{cursor:pointer;box-shadow:0 10px 24px -10px rgba(16,24,40,.25)}
+.pile .pc.top:hover{transform:translateY(-3px)!important}
+.pile .pc .pt{font-weight:700;margin:2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pile .empty{color:var(--mut);font-size:.9em;padding:10px 0}
+.cnt-big{font-weight:750;font-size:1.2em;letter-spacing:-.015em}
+.list{display:flex;flex-direction:column;gap:2px;max-height:260px;overflow:auto;margin-top:6px}
+.li{display:flex;gap:8px;align-items:center;text-align:left;border:none;background:transparent;border-radius:10px;padding:6px 8px;font-size:.86em;min-height:36px}
+.li:hover{background:#F2F4F8}
+.li .nr{color:var(--mut);min-width:1.6em;font-variant-numeric:tabular-nums}
+.li .tt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details summary{cursor:pointer;color:var(--mut);font-size:.84em;list-style:none;padding:4px 0}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸ "} details[open] summary::before{content:"▾ "}
+/* Karte */
+.card{position:relative;background:var(--surf);border-radius:28px;border:1px solid rgba(231,233,239,.9);box-shadow:var(--sh);overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--lc),color-mix(in srgb,var(--lc) 55%,#fff));z-index:2}
+.card.enter{animation:enter .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes enter{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}
+.cgrid{display:grid;grid-template-columns:1fr}
+.cl{padding:26px 28px 6px}
+.cr{display:flex;flex-direction:column;padding:6px 28px 24px}
+.hdr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.hdr .knr{margin-left:auto;font-weight:800;font-size:.85em;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:2px 10px;font-variant-numeric:tabular-nums}
+.setgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.srow{display:flex;flex-direction:column;gap:2px;padding-bottom:6px;border-bottom:1px solid #F0F1F4}
+.sbox{background:#F7F8FB;border:1px solid #EEF0F4;border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.rbtns{display:flex;gap:6px;flex-wrap:wrap}
+.drow{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #F0F1F4}
+.drow>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.askp{border-color:#FCD9A8;background:#FFF8EE}
+#bStack.hasask::after{content:"✋";margin-left:2px}
+.card h2{margin:0 0 4px;font-size:1.65em;letter-spacing:-.025em;line-height:1.15}
+.lz{color:var(--mut);font-size:.84em;margin:0 0 14px}
+.task{font-size:1.08em;line-height:1.6}
+svg.dia{display:block;width:100%;max-width:390px;height:auto;margin:4px 0 10px;background:#FAFBFD;border:1px solid #EEF0F4;border-radius:16px;padding:6px}
+.box{background:#F7F8FB;border:1px solid #EEF0F4;border-radius:20px;padding:16px 18px}
+.box h4,.gg h4{margin:0 0 10px;font-size:.7em;color:var(--mut);text-transform:uppercase;letter-spacing:.09em}
+.gg .row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+.gg .sym{font-weight:800;min-width:2.2em;font-size:1.05em}
+.gglock{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;font-size:.88em}
+.gglock span.v{background:#F2F4F8;border-radius:999px;padding:3px 10px}
+.part{margin:14px 0 0}
+.part:first-of-type{margin-top:0}
+.part .rnd{font-size:.82em;color:var(--mut,#6B7280);margin:-3px 0 6px}
+.part .pl{font-weight:600;margin-bottom:6px;line-height:1.4}
+.inrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+input.in{width:9em;padding:10px 13px;border:1.5px solid #D9DDE5;border-radius:14px;background:#fff;transition:border-color .15s,box-shadow .15s;min-height:46px;font-size:1.02em}
+input.in.sm{width:4.4em;text-align:center}
+input.in.big{width:100%;font-size:1.25em;font-weight:650;min-height:54px}
+select.in{padding:9px 10px;border:1.5px solid #D9DDE5;border-radius:14px;background:#fff;min-height:46px}
+.in.right{border-color:var(--ok);background:var(--okbg)}
+.in.wrong{border-color:var(--bad);background:var(--badbg)}
+.in.warn{border-color:#F5B83D;background:#FFF8E6}
+.pfb.warn{color:#8A5A00;background:#FFF4D6}
+.pfb{margin-top:6px;font-size:.86em;color:#B42318;background:#FFF4F2;border-radius:12px;padding:7px 11px;line-height:1.4}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid #E3E6EC;border-radius:14px;padding:10px 12px;cursor:pointer;transition:border-color .15s,background .15s;line-height:1.4}
+.opt:hover{border-color:#C9CEDA}
+.opt input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:1px 0 0;border:2px solid #C5CBD6;border-radius:50%;background:#fff;transition:border .15s}
+.opt input:checked{border:6px solid var(--pri)}
+.opt:has(input:checked){border-color:#B7C4F5;background:#F7F9FF}
+.opt.right{border-color:var(--ok)!important;background:var(--okbg)!important}
+.opt.wrong{border-color:var(--bad)!important;background:var(--badbg)!important}
+.opts.yn{grid-template-columns:repeat(2,minmax(0,140px))}
+.mark{font-weight:800;min-width:1.2em}
+.pic{margin:10px 0 4px;background:#F7F9FC;border-radius:14px;padding:8px 10px}
+.pic svg{display:block;width:100%;max-height:clamp(90px,18vh,150px)}
+body.calm .pic{filter:saturate(.6)}
+.plotbox{margin-top:12px}
+.plot{background:#fff;border:1.5px solid #E3E6EC;border-radius:14px;padding:6px 6px 4px;user-select:none;-webkit-user-select:none;cursor:grab}
+.plot svg{display:block;width:100%;max-height:clamp(200px,40vh,320px)}
+.plot.right{border-color:var(--ok);background:var(--okbg)} .plot.wrong{border-color:var(--bad);background:var(--badbg)}
+.plotleg{display:flex;gap:14px;align-items:center;font-size:.85em;font-weight:600;padding:2px 6px}.plotleg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.trirow{display:flex;flex-wrap:wrap;gap:8px 6px;align-items:flex-end;margin-bottom:6px}.trirow>.part{margin:0!important;flex:0 0 auto;width:auto!important;padding:0!important;border:0!important}
+.tri{display:inline-flex;flex-direction:column;align-items:flex-start;gap:6px;background:#fff;border:1.5px solid #E3E6EC;border-radius:14px;padding:6px;cursor:ns-resize;user-select:none;-webkit-user-select:none}
+.tri svg{display:block;max-width:100%;height:auto;max-height:clamp(110px,24vh,170px);width:auto}
+.tri.right{border-color:var(--ok);background:var(--okbg)} .tri.wrong{border-color:var(--bad);background:var(--badbg)}
+.tric{gap:2px}.tric .tv{min-width:3.3em;font-size:.95em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.btn.icon.sm{width:30px;min-height:30px;height:30px;padding:0;font-size:1.1em}
+.trirow .pfb{max-width:170px}
+.mark.r{color:var(--ok)} .mark.w{color:var(--bad)} .mark.y{color:#D99A0B}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.actions .sp{flex:1}
+.link{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--mut);padding:8px;font-size:.88em;border-radius:10px}
+.link:hover{color:var(--ink);background:#F2F4F8}
+.hints{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.hint{background:#FFFBEB;border-radius:16px;padding:10px 14px;border:1px solid #FCE9B2}
+.hint b{display:flex;align-items:center;gap:6px;font-size:.7em;color:var(--b);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px}
+.hint b svg{width:14px;height:14px}
+.fb{margin-top:10px;font-weight:600;font-size:.92em}
+.fb:empty{display:none}
+.fb.w{color:var(--bad)} .fb.r{color:var(--ok)}
+.solbox{margin-top:16px;border:2px solid #B7C4F5;background:linear-gradient(180deg,#F5F7FF,#fff);border-radius:20px;overflow:hidden}
+.solh{display:flex;align-items:center;gap:8px;background:var(--pri);color:#fff;padding:8px 16px;font-weight:700;font-size:.9em;letter-spacing:.02em}
+.solc{padding:12px 16px 14px;line-height:1.65}
+.solc b{color:var(--pri)}
+.solc svg.dia{background:#fff}
+.merke{margin-top:10px;background:#FFFBEB;border-radius:12px;padding:7px 12px;font-size:.9em}
+.merke b{color:var(--b);margin-right:4px}
+.success{margin-top:14px;background:var(--okbg);border:1px solid #BBF0CD;border-radius:22px;padding:14px 16px}
+.success.pop{animation:pop .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.97);opacity:.3}100%{transform:none;opacity:1}}
+.sh{display:flex;align-items:center;gap:12px}
+.sh b{color:var(--ok-d);font-size:1.1em}
+.sh .ck{width:36px;height:36px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-weight:800;flex:none;box-shadow:0 6px 14px -6px rgba(22,163,74,.6)}
+.sh .solbtn{margin-left:auto}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.choice .btn{border-radius:18px;text-align:left;justify-content:flex-start;padding:12px 14px;gap:12px;min-height:64px}
+.choice .btn svg.i{width:26px;height:26px}
+.choice .btn b{display:block;font-size:1em}
+.choice .btn small{display:block;opacity:.8;font-size:.8em;font-weight:400;line-height:1.3}
+.choice .btn.again{background:#fff}
+.finish{text-align:center;padding:48px 24px}
+.finish .trophy{font-size:3em}
+/* Dialoge */
+.ov{position:fixed;inset:0;background:rgba(18,24,38,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:12px;z-index:50;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.dlg{background:#fff;border-radius:28px;max-width:560px;width:100%;max-height:calc(100dvh - 24px);overflow:auto;padding:22px 24px;box-shadow:0 30px 80px -20px rgba(16,24,40,.35);animation:enter .3s cubic-bezier(.2,.8,.2,1)}
+.askfin{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0 6px}.askfin .btn{flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px;min-width:180px;text-align:left}.askfin small{color:var(--mut);font-size:.85em}.askfin span{color:var(--pri);font-weight:700;font-size:.85em;margin-top:4px}
+.dlg.wide{max-width:860px}
+.dlg.full{max-width:1200px;padding:16px 18px}
+.plotbigwrap{display:flex;gap:16px;align-items:flex-start;margin-top:10px}
+.plot.big{flex:1;min-width:0;cursor:crosshair}.plot.big svg{max-height:calc(100dvh - 130px)}
+.plotside{width:230px;flex:none;display:flex;flex-direction:column;gap:12px}
+.plotside .note{margin:0;font-size:.9em;color:var(--mut);line-height:1.45}
+.pchips{display:flex;flex-direction:column;gap:6px}
+.pchip{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;font:inherit;font-weight:600;font-size:.9em;cursor:pointer;text-align:left}
+.pchip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.pchip.sel{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
+.pnav{display:flex;align-items:center;justify-content:center;gap:8px}.pud{display:flex;flex-direction:column;gap:8px}
+.pnav .btn.icon{width:52px;height:52px;font-size:1.1em}
+.plotbig{margin-left:auto}
+@media (max-width:760px){.plotbigwrap{flex-direction:column}.plotside{width:100%}.pchips{display:grid;grid-template-columns:1fr 1fr}}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.dlg h2{margin:0;letter-spacing:-.02em;font-size:1.35em;display:flex;align-items:center;gap:8px}
+.dlg h2 svg.i{width:24px;height:24px;color:var(--pri)}
+.dlg h3{font-size:1em;margin:0 0 8px}
+.dlg .row{margin:10px 0}
+.namefield{display:block;margin:4px 0 14px}
+.namefield span{display:block;font-weight:650;margin-bottom:6px}
+.namefield small{display:block;color:var(--mut);margin-top:5px;font-size:.8em}
+.namefield .in{width:100%}
+.lvlbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lvlbtns .btn{border-radius:18px;text-align:left;display:block;padding:14px;font-size:.95em;min-height:76px}
+.lvlbtns .btn small{display:block;color:var(--mut);font-weight:400;font-size:.85em;margin-top:2px}
+.lvlbtns .btn.sel{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri) inset;background:#F7F9FF}
+.cgrid2{display:grid;grid-template-columns:1.1fr 1fr;gap:22px}
+.cgrid2>.load{border-left:1px solid var(--line);padding-left:22px}
+.cgrid2>.load:only-child{border:none;padding:0}
+.code{display:flex;gap:5px;margin:8px 0 2px}
+.code span{width:2em;height:2.5em;display:grid;place-items:center;background:var(--pri2);color:var(--pri);border-radius:12px;font:800 1.3em ui-monospace,Menlo,Consolas,monospace}
+.code span:nth-child(4),.cbox:nth-child(4){margin-right:8px}
+.cboxes{display:flex;gap:5px}
+.cbox{width:2.2em;height:2.7em;text-align:center;text-transform:uppercase;border:1.5px solid #D9DDE5;border-radius:12px;font:800 1.1em ui-monospace,Menlo,Consolas,monospace;background:#fff;padding:0}
+.btn.drop{width:100%;border-style:dashed;border-width:1.5px;border-radius:18px;min-height:56px;background:#FAFBFD}
+.dlg img.prev{width:100%;max-height:190px;object-fit:contain;border:1px solid var(--line);border-radius:14px;margin-top:6px;background:#F5F6FA}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.sgrid .list{max-height:min(56dvh,420px)}
+hr{border:none;border-top:1px solid var(--line);margin:16px 0}
+.toggle{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #F0F1F4;cursor:pointer}
+.toggle input{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;border-radius:99px;background:#D5D9E2;position:relative;transition:background .2s;margin-top:1px;cursor:pointer}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s}
+.toggle input:checked{background:var(--pri)} .toggle input:checked::after{left:21px}
+.toggle small{display:block;color:var(--mut)}
+.seg{display:inline-flex;background:#F0F2F6;border-radius:999px;padding:3px;gap:2px;margin:6px 0}
+.seg button{border:none;background:transparent;padding:7px 14px;border-radius:999px;font-size:.9em;font-weight:560;color:var(--mut)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.14)}
+.pausebig{font-size:3.4em;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0;letter-spacing:-.03em}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(18,24,38,.92);color:#fff;padding:10px 18px;border-radius:999px;z-index:60;max-width:90vw;font-size:.92em;box-shadow:0 10px 30px rgba(0,0,0,.2);animation:fade .25s}
+.note{font-size:.85em;color:var(--mut)}
+.err{color:var(--bad);font-size:.9em}
+.err:empty{display:none}
+/* ===== App-Modus (iPad quer/hoch, PC): alles auf einen Bildschirm, kein Seiten-Scrollen ===== */
+@media (min-width:760px) and (min-height:600px){
+  html,body{height:100%;overflow:hidden}
+  body{display:flex;flex-direction:column;height:100dvh}
+  main{flex:1;min-height:0;width:100%}
+  .side{overflow:auto;min-height:0}
+  #stage{min-height:0;display:flex}
+  #stage>.card{flex:1;display:flex;flex-direction:column;min-height:0}
+  .cgrid{flex:1;min-height:0;grid-template-rows:minmax(0,auto) minmax(0,1fr)}
+  .cl{overflow:auto}
+  .cr{min-height:0}
+  .crs{flex:1;min-height:0;overflow:auto;padding:2px}
+  .cra{flex:none}
+}
+@media (min-width:1000px) and (min-height:600px){
+  .cgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .cl{padding:28px 26px 24px 30px;border-right:1px solid #F0F1F5}
+  .cr{padding:28px 30px 22px 26px;background:linear-gradient(180deg,#FCFCFE,#fff)}
+}
+@media (max-width:1300px){ .brand .sub,.brand h1{display:none} }
+@media (max-width:1100px){
+  main{grid-template-columns:minmax(0,1fr)} .side{display:none} #bStack{display:inline-flex}
+  .tools .btn span:not(.badge){display:none} .tools .btn{width:40px;padding:0} #bStack{width:auto;padding:0 12px}
+  .mile .mt .dots{display:none}
+}
+@media (max-width:759px), (max-height:599px){
+  .bar{flex-wrap:wrap;padding:10px 14px}
+  .brand{flex:1}
+  .miles{order:3;width:100%;justify-content:space-around}
+  .tools{order:2;flex:1;justify-content:flex-end}
+  main{padding:12px 12px 28px}
+  .cl{padding:22px 18px 4px} .cr{padding:10px 18px 20px}
+  .choice{grid-template-columns:1fr}
+  .lvlbtns{grid-template-columns:1fr}
+  .cgrid2{grid-template-columns:1fr} .cgrid2>.load{border:none;padding:0;border-top:1px solid var(--line);padding-top:16px}
+  .sgrid{grid-template-columns:1fr} .setgrid{grid-template-columns:1fr} .drow{grid-template-columns:1fr}
+  .card h2{font-size:1.4em}
+}
+/* Fokus-Modus: nur die aktuelle Karte */
+body.focus .miles, body.focus .tools .nf, body.focus .side, body.focus #bStack{display:none!important}
+body.focus main{grid-template-columns:minmax(0,1fr);max-width:1080px}
+/* Ruhige Darstellung */
+body.calm{--bg:#F7F7F4;--pri:#44608F;--pri-d:#3A5279;--pri2:#EEF1F6;--line:#E5E5E0;--sh:none;background:var(--bg)}
+body.calm *{animation:none!important;transition:none!important}
+body.calm .card::before{height:3px;background:var(--lc);opacity:.6}
+body.calm .logo,body.calm .btn.pri,body.calm .btn.ok,body.calm .sh .ck{box-shadow:none}
+body.calm .logo{background:#44608F}
+body.calm .task{line-height:1.75}
+body.calm .hint{background:#F7F5EE;border-color:#ECE6D4}
+body.calm .pile .pc{transform:none!important}
+body.calm .cr{background:#fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><div class="logo" id="kLogo"></div><div><h1 id="kTitle"></h1><div class="sub" id="kSub"></div></div></div>
+    <div class="tools">
+    <button class="btn" id="bStack" aria-label="Stapel"></button>
+    <button class="btn nf" id="bNiv"></button>
+    
+    <button class="btn nf" id="bCode" title="Schnappschuss: Stand sichern oder laden"><svg class="i" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg><span>Schnappschuss</span></button>
+    <button class="btn" id="bFocus"></button>
+    <button class="btn nf" id="bSet"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Einstellungen</span></button>
+    <a class="btn nf hidden" id="bTab" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg><span>In neuem Tab öffnen</span></a>
+    </div>
+    <div class="miles" id="miles" aria-label="Meilensteine"></div>
+  </div>
+</header>
+<div class="dbar hidden" id="dbar"></div>
+<main>
+  <aside class="side" id="side"></aside>
+  <section id="stage"></section>
+</main>
+<div id="ovs"></div>
+<script>
+/* ================= Kartendaten 2.9ab ================= */
+const NAMES = [["Mia","Sie"],["Noah","Er"],["Lea","Sie"],["Elias","Er"],["Sara","Sie"],["Luca","Er"],["Emma","Sie"],["Leon","Er"],["Lina","Sie"],["Jonas","Er"],["Alina","Sie"],["Nico","Er"],["Aylin","Sie"],["Matteo","Er"]];
+const AW = v => 0.3 * v + (v / 10) * (v / 10);
+
+function hm(min) { const h = Math.floor(min / 60), m = Math.round(min % 60); return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`; }
+function hms(sec) { sec = Math.round(sec); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return `${h} h ${m} min ${s} s`; }
+function mmss(sec) { return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")} min`; }
+function clock(min) { min = ((Math.round(min) % 1440) + 1440) % 1440; return `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`; }
+
+function num(label, ans, unit, opt = {}) { return Object.assign({ type: "num", label, ans, unit }, opt); }
+function mc(label, right, wrong, R, fixed) {
+  let opts = [right, ...wrong];
+  if (!fixed) opts = R.shuffle(opts);
+  return { type: "mc", label, options: opts, correct: opts.indexOf(right) };
+}
+function yn(label, yes) { return { type: "mc", label, options: ["Ja", "Nein"], correct: yes ? 0 : 1 }; }
+
+/* ---------- Diagramme ---------- */
+function diagram({ tmax, tstep, smax, sgrid, slab, lines, xl = "Zeit (h)", yl = "Weg (km)" }) {
+  const x0 = 44, y0 = 18, x1 = 290, y1 = 150;
+  const X = t => x0 + (x1 - x0) * t / tmax, Y = s => y1 - (y1 - y0) * s / smax;
+  let g = "";
+  for (let t = 0; t <= tmax + 1e-9; t += tstep)
+    g += `<line x1="${X(t)}" y1="${y0}" x2="${X(t)}" y2="${y1}" stroke="#E3E6EA"/><text x="${X(t)}" y="${y1 + 13}" font-size="10" text-anchor="middle" fill="#5A606B">${f(t)}</text>`;
+  for (let s = 0; s <= smax + 1e-9; s += sgrid) {
+    g += `<line x1="${x0}" y1="${Y(s)}" x2="${x1}" y2="${Y(s)}" stroke="#E3E6EA"/>`;
+    if (Math.abs(s / slab - Math.round(s / slab)) < 1e-9) g += `<text x="${x0 - 5}" y="${Y(s) + 3.5}" font-size="10" text-anchor="end" fill="#5A606B">${f(s)}</text>`;
+  }
+  g += `<line x1="${x0}" y1="${y1}" x2="${x1 + 8}" y2="${y1}" stroke="#5A606B"/><line x1="${x0}" y1="${y1}" x2="${x0}" y2="${y0 - 8}" stroke="#5A606B"/>`;
+  for (const L of lines) {
+    g += `<polyline points="${L.pts.map(([t, s]) => X(t) + "," + Y(s)).join(" ")}" fill="none" stroke="${L.color}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    if (L.label) g += `<text x="${X(L.lt[0])}" y="${Y(L.lt[1]) - 7}" font-size="12" font-weight="700" fill="${L.color}">${L.label}</text>`;
+  }
+  g += `<text x="${x0 - 6}" y="${y0 - 10}" font-size="10" fill="#5A606B" text-anchor="middle">${yl}</text><text x="${x1 + 4}" y="${y1 + 13}" font-size="10" fill="#5A606B" text-anchor="end" dy="12">${xl}</text>`;
+  return `<svg class="dia" viewBox="0 0 310 180" role="img" aria-label="Weg-Zeit-Diagramm">${g}</svg>`;
+}
+function triangles(b, ps) {
+  const sc = 14, base = 120;
+  let g = "", x = 10;
+  for (const p of ps) {
+    const h = b * p / 100, w = b * sc;
+    g += `<polygon points="${x},${base} ${x + w},${base} ${x + w},${base - h * sc}" fill="#D6E4F7" stroke="#2D6FCC" stroke-width="1.4"/>`;
+    g += `<text x="${x + w / 2}" y="${base + 13}" font-size="10" text-anchor="middle" fill="#5A606B">${b} cm</text>`;
+    g += `<text x="${x + w + 4}" y="${base - h * sc / 2 + 3}" font-size="10" fill="#5A606B">${f(h)} cm</text>`;
+    g += `<text x="${x + 2}" y="${base - 6}" font-size="10" font-weight="700" fill="#1B1E24">${p} %</text>`;
+    x += w + 52;
+  }
+  const H = Math.max(...ps.map(p => b * p / 100)) * sc;
+  return `<svg class="dia" viewBox="0 ${Math.min(0, base - H - 10)} ${x} ${Math.max(140, H + 30)}" role="img" aria-label="Steigungsdreiecke">${g}</svg>`;
+}
+
+
+/* Illustrationen (inline SVG, ruhige Farben) */
+const PC = { ink: "#3A4456", acc: "#3E63DD", soft: "#E8EDFB", ground: "#DDE3EA", warm: "#F59E0B", red: "#D64545", leaf: "#7FB77E" };
+function svgWrap(w, h, body) { return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-hidden="true" font-family="inherit">${body}</svg>`; }
+function tx(x, y, s, o = {}) { return `<text x="${x}" y="${y}" font-size="${o.fs || 13}" font-weight="${o.fw || 600}" fill="${o.c || PC.ink}" text-anchor="${o.a || "middle"}">${s}</text>`; }
+function dimH(x1, x2, y, lab, below) { return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${PC.acc}" stroke-width="1.5" marker-start="url(#ar)" marker-end="url(#ar)"/>${tx((x1 + x2) / 2, below ? y + 15 : y - 6, lab, { c: PC.acc })}`; }
+function dimV(x, y1, y2, lab, side = 1) { return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${PC.acc}" stroke-width="1.5" marker-start="url(#ar)" marker-end="url(#ar)"/>${tx(x + side * 8, (y1 + y2) / 2 + 4, lab, { c: PC.acc, a: side > 0 ? "start" : "end" })}`; }
+const DEFS = `<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9z" fill="${PC.acc}"/></marker></defs>`;
+function carSVG(x, y, c = PC.acc) { return `<g transform="translate(${x},${y})"><path d="M0 18 Q2 8 14 7 L22 0 H44 L54 8 Q64 9 64 18 V24 H0z" fill="${c}"/><path d="M25 3 H42 L49 9 H20z" fill="#fff" opacity=".75"/><circle cx="14" cy="24" r="6" fill="${PC.ink}"/><circle cx="50" cy="24" r="6" fill="${PC.ink}"/></g>`; }
+function bikeSVG(x, y) { return `<g transform="translate(${x},${y})" fill="none" stroke="${PC.ink}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="22" r="11"/><circle cx="40" cy="22" r="11"/><path d="M0 22 L14 4 H32 L40 22 M14 4 L22 22 L32 4 M10 0 H18 M32 4 L30 -4 H36"/><circle cx="20" cy="-22" r="5" fill="${PC.warm}" stroke="none"/><path d="M20 -16 L18 -2 L22 22 M18 -10 L32 -4" stroke="${PC.warm}" stroke-width="3.2"/></g>`; }
+function hikerSVG(x, y) { return `<g transform="translate(${x},${y})" stroke="${PC.ink}" stroke-width="2.6" stroke-linecap="round" fill="none"><circle cx="0" cy="-30" r="5" fill="${PC.ink}" stroke="none"/><path d="M0 -24 L-2 -6 L-8 8 M-2 -6 L6 8 M0 -20 L8 -12 M-1 -22 L-10 -14"/><rect x="-11" y="-24" width="8" height="12" rx="2" fill="${PC.warm}" stroke="none"/><path d="M10 -14 L14 8" stroke-width="1.6"/></g>`; }
+
+const PIC = {
+  velo(s) { return svgWrap(320, 110, DEFS + `<path d="M0 92 H320" stroke="${PC.ground}" stroke-width="10"/><path d="M30 92 V52 L52 58 L30 64" fill="${PC.leaf}" stroke="${PC.ink}" stroke-width="2"/><path d="M290 92 V52" stroke="${PC.ink}" stroke-width="2"/><path d="M290 52 h22 v12 h-22z" fill="#fff" stroke="${PC.ink}" stroke-width="1.5"/><path d="M290 52 h6v6h-6zM302 52h6v6h-6zM296 58h6v6h-6zM308 58h4v6h-4z" fill="${PC.ink}"/>` + bikeSVG(140, 58) + dimH(32, 288, 22, s + " km")); },
+  zug(v, t) { let w = ""; for (let i = 0; i < 3; i++) w += `<g transform="translate(${40 + i * 78},40)"><rect width="72" height="36" rx="${i === 0 ? 14 : 5}" fill="${i === 0 ? PC.red : "#E9ECF2"}" stroke="${PC.ink}" stroke-width="1.5"/>${[0, 1, 2].map(j => `<rect x="${10 + j * 20}" y="7" width="14" height="12" rx="2" fill="#fff" stroke="${PC.ink}" stroke-width="1"/>`).join("")}<circle cx="16" cy="40" r="5" fill="${PC.ink}"/><circle cx="56" cy="40" r="5" fill="${PC.ink}"/></g>`;
+    return svgWrap(320, 110, `<path d="M0 88 H320" stroke="${PC.ink}" stroke-width="2"/>${Array.from({ length: 16 }, (_, i) => `<rect x="${i * 20 + 4}" y="88" width="10" height="5" fill="${PC.ground}"/>`).join("")}` + w + `<path d="M30 58 h-22 M30 66 h-14 M30 50 h-16" stroke="${PC.acc}" stroke-width="2" stroke-linecap="round"/>` + tx(270, 26, v + " km/h", { c: PC.acc }) + tx(60, 26, t + " min", { c: PC.acc })); },
+  gewitter() { return svgWrap(320, 120, DEFS + `<path d="M22 46 a18 18 0 0 1 26 -22 a22 22 0 0 1 40 6 a14 14 0 0 1 4 28 H30 a14 14 0 0 1 -8 -12z" fill="#C9D1DE"/><path d="M58 58 L48 80 H60 L50 104 L74 74 H62 L70 58z" fill="${PC.warm}"/>` + hikerSVG(286, 102) + `${[0, 1, 2].map(i => `<path d="M${226 + i * 12} ${70 - i * 4} q8 ${12 + i * 4} 0 ${24 + i * 8}" fill="none" stroke="${PC.acc}" stroke-width="1.6" opacity="${1 - i * 0.25}"/>`).join("")}<path d="M0 108 H320" stroke="${PC.ground}" stroke-width="6"/>` + dimH(66, 280, 18, "Entfernung ?")); },
+  anhalte(v) { return svgWrap(320, 120, DEFS + `<path d="M0 98 H320" stroke="${PC.ground}" stroke-width="12"/>` + carSVG(6, 66) + `<g transform="translate(296,50)"><circle r="14" fill="#fff" stroke="${PC.red}" stroke-width="4"/><path d="M-6 -6 L6 6 M6 -6 L-6 6" stroke="${PC.red}" stroke-width="3"/><path d="M0 14 V46" stroke="${PC.ink}" stroke-width="2.5"/></g>` + `<rect x="72" y="24" width="88" height="14" rx="4" fill="${PC.warm}" opacity=".85"/><rect x="160" y="24" width="122" height="14" rx="4" fill="${PC.red}" opacity=".8"/>` + tx(116, 54, "Reaktionsweg", { fs: 11 }) + tx(221, 54, "Bremsweg", { fs: 11 }) + tx(177, 16, "Anhalteweg", { fs: 12, c: PC.acc }) + tx(38, 58, v + " km/h", { c: PC.acc, fs: 12 })); },
+  nebel(d) { return svgWrap(320, 110, DEFS + `<path d="M0 92 H320" stroke="${PC.ground}" stroke-width="12"/>` + carSVG(6, 60) + `<path d="M70 72 L250 54 V92 L70 84z" fill="${PC.warm}" opacity=".18"/><rect x="230" y="10" width="90" height="90" fill="url(#fog)"/><defs><linearGradient id="fog" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#E6EAF0" stop-opacity=".95"/><stop offset="1" stop-color="#E6EAF0"/></linearGradient></defs>` + dimH(70, 244, 30, "Sicht " + d + " m")); },
+  schild(p, down) { const sl = down ? "M-26 14 L26 -8 V14z" : "M-26 14 L26 -8 V14z"; return svgWrap(320, 120, `<g transform="translate(160,64)"><path d="M0 -54 L58 46 H-58z" fill="#fff" stroke="${PC.red}" stroke-width="10" stroke-linejoin="round"/><path d="M-30 32 L30 14 V32z" fill="${PC.ink}" transform="${down ? "scale(-1,1)" : ""}"/>${tx(0, 6, p + " %", { fs: 16, fw: 800 })}</g>`); },
+  hang(L, h, what) { const W = 220, H = Math.max(14, Math.min(64, W * h / L)); const x0 = 24, y0 = 92, ang = Math.atan2(H, W) * 180 / Math.PI;
+    return svgWrap(320, 120, DEFS + `<path d="M${x0} ${y0} L${x0 + W} ${y0 - H} V${y0} z" fill="${PC.soft}"/><path d="M${x0} ${y0} L${x0 + W} ${y0 - H}" stroke="${what === "Strasse" ? PC.ink : "#9C7A4A"}" stroke-width="${what === "Strasse" ? 7 : 4}" stroke-linecap="round" ${what === "Strasse" ? "" : 'stroke-dasharray="1 7"'}/><path d="M${x0} ${y0} H${x0 + W + 30}" stroke="${PC.ground}" stroke-width="3"/>` + dimH(x0, x0 + W, y0 + 6, L + " m", true) + dimV(x0 + W + 12, y0 - H, y0, f(h) + " m") + (what === "Strasse" ? `<g transform="translate(${x0 + W * 0.45},${y0 - H * 0.45 - 3}) rotate(${-ang}) translate(-32,-30)">${carSVG(0, 0)}</g>` : hikerSVG(x0 + W * 0.5, y0 - H * 0.5 - 2))); },
+  bahn(len, rise) { const x0 = 16, y0 = 96, W = 236, H = 46;
+    return svgWrap(320, 120, DEFS + `<path d="M${x0} ${y0} L${x0 + W} ${y0 - H} V${y0}z" fill="${PC.soft}"/><path d="M${x0} ${y0} L${x0 + W} ${y0 - H}" stroke="${PC.ink}" stroke-width="3"/><g transform="translate(${x0 + W * 0.55},${y0 - H * 0.55}) rotate(${-Math.atan2(H, W) * 180 / Math.PI})"><rect x="-26" y="-22" width="52" height="18" rx="5" fill="${PC.red}"/><rect x="-20" y="-18" width="10" height="8" rx="1" fill="#fff"/><rect x="-5" y="-18" width="10" height="8" rx="1" fill="#fff"/><rect x="10" y="-18" width="10" height="8" rx="1" fill="#fff"/></g>` + tx(x0 + W * 0.3, y0 - H * 0.3 + 22, "Strecke " + len + " km", { c: PC.acc }) + dimV(x0 + W + 12, y0 - H, y0, f(rise) + " m")); },
+  quader(a, b, h) { const s = Math.min(12, 70 / Math.max(h, 1), 150 / (a + b * 0.5)); const A = a * s, B = b * s * 0.5, Hh = h * s, x0 = 110 - A / 2, y0 = 100;
+    const P = (x, y, z) => [x0 + x * A + y * B * 0.9, y0 - z * Hh - y * B * 0.6].join(",");
+    return svgWrap(320, 120, `<path d="M${P(0, 0, 0)} L${P(1, 0, 0)} L${P(1, 0, 1)} L${P(0, 0, 1)}z" fill="${PC.soft}" stroke="${PC.ink}" stroke-width="1.5"/><path d="M${P(1, 0, 0)} L${P(1, 1, 0)} L${P(1, 1, 1)} L${P(1, 0, 1)}z" fill="#DCE3F7" stroke="${PC.ink}" stroke-width="1.5"/><path d="M${P(0, 0, 1)} L${P(1, 0, 1)} L${P(1, 1, 1)} L${P(0, 1, 1)}z" fill="#F3F6FD" stroke="${PC.ink}" stroke-width="1.5"/><path d="M${P(0, 0, 0)} L${P(0, 1, 0)} L${P(1, 1, 0)} M${P(0, 1, 0)} L${P(0, 1, 1)}" fill="none" stroke="${PC.ink}" stroke-width="1" stroke-dasharray="4 4"/><path d="M${P(0, 0, 0)} L${P(1, 1, 0)}" stroke="${PC.warm}" stroke-width="2" stroke-dasharray="5 4"/><path d="M${P(0, 0, 0)} L${P(1, 1, 1)}" stroke="${PC.acc}" stroke-width="2.4"/>` + tx(x0 + A / 2, y0 + 14, a + " cm") + tx(x0 + A + B * 0.45 + 22, y0 - B * 0.3 + 4, b + " cm") + tx(x0 - 8, y0 - Hh / 2 + 4, h + " cm", { a: "end" }) + `<g transform="translate(206,30)"><path d="M0 0 h18" stroke="${PC.acc}" stroke-width="2.4"/>${tx(24, 4, "Raumdiagonale", { a: "start", fs: 11 })}<path d="M0 18 h18" stroke="${PC.warm}" stroke-width="2" stroke-dasharray="5 4"/>${tx(24, 22, "Grundfläche", { a: "start", fs: 11 })}</g>`); },
+  daecher(h, L) { const s = Math.min(16, 76 / Math.max(h, L * 0.5, 4)); const house = (x, hh, ll, lab) => { const w = ll * 2 * s, H = hh * s, y = 104 - 34; return `<rect x="${x}" y="${y}" width="${w}" height="34" fill="#F3F6FD" stroke="${PC.ink}" stroke-width="1.5"/><rect x="${x + w / 2 - 7}" y="${y + 14}" width="14" height="20" fill="${PC.ground}"/><path d="M${x - 4} ${y} L${x + w / 2} ${y - H} L${x + w + 4} ${y}z" fill="${PC.red}" opacity=".85" stroke="${PC.ink}" stroke-width="1.5"/><path d="M${x + w / 2} ${y - H} V${y}" stroke="${PC.acc}" stroke-width="2" stroke-dasharray="4 3"/><path d="M${x + w / 2} ${y} H${x + w}" stroke="${PC.warm}" stroke-width="3"/>` + tx(x + w / 2, 120, lab, { fs: 12 }); };
+    const L1 = Math.min(4, L); return svgWrap(320, 124, house(30, L1, L1, "45°") + house(180, h, L, `<tspan fill="${PC.acc}">Höhe ${h} m</tspan> · <tspan fill="${PC.warm}">horizontal ${L} m</tspan>`)); }
+};
+/* ---------- Kapitel-Einstellungen (pro Kapitel anpassen) ---------- */
+const CFG = {
+  kap: "2.9",                       // Logo-Text
+  kapLang: "2.9ab",                 // in Dateinamen und Titeln
+  id: "29AB",                       // Kürzel für Code und Speicher (nur A–Z, 0–9)
+  title: "In Bewegung",
+  sub: "9a Weg, Zeit, Geschwindigkeit · 9b Steigung und Gefälle",
+  topics: { "9a": "9a · Geschwindigkeit", "9b": "9b · Steigung" },
+  order: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 25, 26, 27, 28, 17, 18, 19, 20, 21, 22, 23, 24]  // Reihenfolge im Stapel, max. 28 Karten (Nr. 1–28)
+};
+/* ---------- Karten ----------
+   make(R) liefert: text (nur Situation), parts (Fragen + Eingaben), hints[3], sol, merke.
+   num-Teile können err: [[falscher Wert, gezielter Tipp, Toleranz?], …] haben (typische Fehler). */
+const E = (v, msg, tol) => [v, msg, tol];
+const m60 = m => `${m} min = ${m} : 60 h = ${f(m / 60)} h`;
+const T_MIN = "Du hast mit Minuten gerechnet. Rechne die Zeit zuerst in Stunden um (Minuten : 60).";
+const T_DIR = "Falsche Richtung: m/s → km/h heisst mal 3.6, km/h → m/s heisst durch 3.6.";
+const T_PCT = "Prozent zuerst in eine Dezimalzahl umwandeln: durch 100.";
+
+function tri(label, b, p, ymax) {
+  return { type: "tri", label, b, ans: b * p / 100, tol: 0.051, ymax: Math.ceil(ymax + 1),
+    err: [E(p / 100, `Das ist nur die Steigungszahl. Höhe = ${b} cm · ${f(p / 100)}.`, 0.051), E(b, p > 100 ? "Das wäre genau 100 % (45°). Hier ist es steiler." : "Das wäre genau 100 % (45°). Hier ist es flacher.", 0.051), E(b / (p / 100), "Umgekehrt: Höhe = horizontale Länge · Steigungszahl.", 0.051)] };
+}
+const CARDS = [
+{ n: 1, lvl: "a", topic: "9a", title: "Velotour", lz: "Ich kann die Durchschnittsgeschwindigkeit aus Weg und Zeit berechnen.",
+  make(R) {
+    let v, tm, s;
+    do { v = R.pick([12, 14, 15, 16, 18, 20, 22, 24]); tm = R.pick([45, 75, 90, 105, 135, 150]); s = v * tm / 60; } while (Math.abs(s - Math.round(s)) > 1e-9);
+    const [nm, pr] = R.pick(NAMES), th = tm / 60, h = Math.floor(tm / 60), mm = tm % 60;
+    const err = [E(s / tm, T_MIN), E(tm / s, "Umgekehrt: v = Weg : Zeit, nicht Zeit : Weg."), E(s * th, "Das ist mal gerechnet. Für v teilst du: v = s : t.")];
+    if (h && mm) err.push(E(s / (h + mm / 100), `${hm(tm)} ist nicht ${h}.${mm} h! Eine Stunde hat 60 Minuten: ${mm} min = ${mm} : 60 h.`));
+    return {
+      pic: PIC.velo(s), text: `${nm} fährt mit dem Velo ${s} km weit. ${pr} braucht dafür ${hm(tm)}.`,
+      parts: [num("a) Berechne die Durchschnittsgeschwindigkeit.", v, "km/h", { err }),
+        mc("b) Was bedeutet eine Durchschnittsgeschwindigkeit?", "Wäre man immer gleich schnell gefahren, wäre man in jeder Stunde so viele km weit gekommen.",
+          ["Man ist in jedem Moment genau so schnell gefahren.", "So viele Minuten braucht man für 1 km.", "So viele km ist man insgesamt gefahren."], R)],
+      hints: ["Welche Formel verbindet Weg, Zeit und Geschwindigkeit?",
+        `v = s : t. Die Zeit muss in Stunden sein, weil v in km/h gesucht ist: ${mm ? m60(mm) : `${tm} min = ${tm} : 60 h`}.`,
+        `Setze ein: v = ${s} km : (Zeit in h).`],
+      sol: `a) ${hm(tm)} = ${f(th)} h<br>v = s : t = ${s} km : ${f(th)} h = <b>${v} km/h</b><br><br>b) Wäre ${nm} immer gleich schnell gefahren, wäre ${pr.toLowerCase()} in 1 h ${v} km weit gekommen.`,
+      merke: "v = s : t – die Zeit zuerst in h umrechnen."
+    };
+  } },
+{ n: 2, lvl: "a", topic: "9a", title: "Was heisst … km/h?", lz: "Ich kann erklären, was eine Geschwindigkeit wie 50 km/h bedeutet.",
+  make(R) {
+    const v = R.pick([40, 50, 60, 80, 90, 120]), th = R.pick([2, 3, 4]), mb = R.pick([30, 15, 45]), mcm = R.pick([6, 12]);
+    return {
+      text: `Ein Auto fährt immer genau ${v} km/h. Wie weit kommt es in …`,
+      parts: [num(`a) ${th} h?`, v * th, "km", { err: [E(v / th, "Mehr Zeit heisst mehr Weg: mal rechnen, nicht durch.")] }),
+        num(`b) ${mb} min?`, v * mb / 60, "km", { err: [E(v * mb, T_MIN), E(v * mb / 100, `${mb} min sind nicht 0.${mb} h. Teile durch 60: ${mb} : 60.`)] }),
+        num(`c) ${mcm} min?`, v * mcm / 60, "km", { err: [E(v * mcm, T_MIN), E(v * mcm / 100, `${mcm} min sind nicht 0.${String(mcm).padStart(2, "0")} h. Teile durch 60: ${mcm} : 60.`)] })],
+      hints: [`${v} km/h heisst: In 1 Stunde fährt das Auto ${v} km. Welcher Teil einer Stunde sind ${mb} min und ${mcm} min?`,
+        `${m60(mb)} und ${m60(mcm)} (${mcm === 6 ? "ein Zehntel" : "ein Fünftel"} Stunde). Weg = v · t.`,
+        `Beginne mit a): Wie viele km sind es in 1 h? Und in ${th} h?`],
+      sol: `${v} km/h heisst: In 1 Stunde fährt das Auto ${v} km.<br>a) ${th} · ${v} km = <b>${f(v * th)} km</b><br>b) ${m60(mb)} → <b>${f(v * mb / 60)} km</b><br>c) ${m60(mcm)} → <b>${f(v * mcm / 60)} km</b>`,
+      merke: "km/h = Kilometer pro Stunde."
+    };
+  } },
+{ n: 3, lvl: "a", topic: "9a", title: "Umrechnen", lz: "Ich kann Geschwindigkeiten von m/s in km/h umrechnen und umgekehrt.",
+  make(R) {
+    const x = R.pick([5, 10, 15, 20, 25, 30, 35]), y = R.pick([36, 54, 72, 90, 108, 126]);
+    return {
+      text: `1 m/s und 1 km/h sind verschieden schnell. Rechne um.`,
+      parts: [num(`a) Rechne ${x} m/s in km/h um.`, x * 3.6, "km/h", { err: [E(x / 3.6, T_DIR), E(x * 3600 / 1000 * 1000, "Fast: 1 m/s = 3600 m pro Stunde = 3.6 km/h.")] }),
+        num(`b) Rechne ${y} km/h in m/s um.`, y / 3.6, "m/s", { err: [E(y * 3.6, T_DIR)] }),
+        mc("c) Warum rechnet man dabei mit der Zahl 3.6?", "1 h hat 3600 s. 1 m/s sind also 3600 m pro Stunde = 3.6 km/h.",
+          ["Weil 1 km = 3.6 m ist.", "3.6 ist eine Zahl, die man einfach auswendig lernt.", "Weil eine Stunde 36 Minuten hat."], R)],
+      hints: ["Eine Stunde ist viel länger als eine Sekunde. Wird die Zahl beim Umrechnen von m/s in km/h grösser oder kleiner?",
+        "m/s → km/h: · 3.6<br>km/h → m/s: : 3.6",
+        `Bei a) ist m/s gegeben, gesucht km/h. Wird die Zahl grösser oder kleiner?`],
+      sol: `a) ${x} · 3.6 = <b>${f(x * 3.6)} km/h</b><br>b) ${y} : 3.6 = <b>${f(y / 3.6)} m/s</b><br>c) 1 m/s heisst: in 1 s 1 m. In 1 h (= 3600 s) sind das 3600 m = 3.6 km. Also ist 1 m/s = 3.6 km/h.`,
+      merke: "m/s → km/h: mal 3.6 · km/h → m/s: durch 3.6"
+    };
+  } },
+{ n: 4, lvl: "a", topic: "9a", title: "Geblitzt!", lz: "Ich kann den Unterschied zwischen der Geschwindigkeit in einem Moment und der Durchschnittsgeschwindigkeit erklären.",
+  make(R) {
+    const s = R.pick([24, 28, 30, 32, 35]), b = R.pick([56, 58, 61, 63]), [who, pr] = R.pick([["Herr Keller", "Er"], ["Frau Meier", "Sie"], ["Herr Rossi", "Er"], ["Frau Huber", "Sie"]]);
+    return {
+      text: `${who} fährt ${s} km in genau 1 h durch die Stadt. Unterwegs wird ${pr.toLowerCase()} mit ${b} km/h geblitzt (erlaubt: 50 km/h).<br><br>${pr} sagt: «Unmöglich, ich bin im Durchschnitt ja nur ${s} km/h gefahren!»`,
+      parts: [yn(`a) Hat ${who} recht?`, false),
+        mc("b) Begründe.", `${s} km/h ist der Durchschnitt für die ganze Fahrt. Der Blitzer misst die Geschwindigkeit in einem Moment.`,
+          ["Der Blitzer misst immer etwas zu viel.", `Weil ${s} km/h schon schneller als erlaubt ist.`, "Weil man in der Stadt nie anhalten muss."], R)],
+      hints: ["Was misst ein Blitzer: die ganze Fahrt oder einen einzigen Moment?",
+        "Mit Ampeln, Stau und Abbremsen fährt man mal 0 km/h und mal schneller. Der Durchschnitt mischt das alles.",
+        `Stell dir die Fahrt vor: Wo fährt man langsam, wo schneller? Kann ein einzelner Moment über 50 km/h liegen?`],
+      sol: `<b>Nein.</b> ${s} km/h ist die Durchschnittsgeschwindigkeit für die ganze Fahrt – mit Ampeln, Stau und Abbremsen.<br><br>Der Blitzer misst die Geschwindigkeit in einem Moment. Diese kann viel höher sein als der Durchschnitt.`,
+      merke: "Tacho und Blitzer: ein Moment. Durchschnitt: ganze Strecke : ganze Zeit."
+    };
+  } },
+{ n: 5, lvl: "b", topic: "9a", title: "Wer ist am schnellsten?", lz: "Ich kann Geschwindigkeiten von m/s in km/h umrechnen und umgekehrt.",
+  make(R) {
+    let g, a;
+    do { g = R.pick([25, 28, 30, 32]); a = R.pick([80, 95, 100, 110, 120]); } while (Math.abs(g * 3.6 - a) < 4);
+    const [ms, mt] = R.pick([[100, 12.5], [100, 10], [100, 16], [200, 25]]), mk = ms / mt * 3.6;
+    const items = [["Gepard", g * 3.6], ["Auto", a], ["Mensch", mk]];
+    const order = [...items].sort((p, q) => q[1] - p[1]).map(i => i[0]).join(" – ");
+    const perms = [["Gepard", "Auto", "Mensch"], ["Auto", "Gepard", "Mensch"], ["Gepard", "Mensch", "Auto"], ["Mensch", "Auto", "Gepard"], ["Auto", "Mensch", "Gepard"]].map(p => p.join(" – ")).filter(p => p !== order);
+    return {
+      text: `• Ein Gepard rennt ${g} m/s.<br>• Ein Auto fährt ${a} km/h.<br>• Ein Mensch läuft ${ms} m in ${f(mt)} s.`,
+      parts: [num("a) Wie schnell ist der Gepard in km/h?", g * 3.6, "km/h", { err: [E(g, "Das ist noch in m/s. Rechne in km/h um: mal 3.6."), E(g / 3.6, T_DIR)] }),
+        num("b) Wie schnell ist der Mensch in km/h?", mk, "km/h", { err: [E(ms / mt, `${f(ms / mt)} ist die Geschwindigkeit in m/s (${ms} m : ${f(mt)} s). Rechne noch in km/h um: mal 3.6.`), E(mt / ms, "Umgekehrt: v = Weg : Zeit."), E(ms / mt / 3.6, T_DIR)] }),
+        mc("c) Ordne nach der Geschwindigkeit, den schnellsten zuerst.", order, R.shuffle(perms).slice(0, 3), R)],
+      hints: ["Vergleichen geht nur mit der gleichen Einheit. Rechne alles in km/h um.",
+        "Gepard: m/s → km/h heisst mal 3.6. Mensch: zuerst v = s : t in m/s, dann mal 3.6.",
+        `Mache alle drei vergleichbar: Rechne alles in km/h um. Beim Menschen zuerst die m/s ausrechnen (${ms} : ${f(mt)}).`],
+      sol: `Alles in km/h:<br>Gepard: ${g} · 3.6 = <b>${f(g * 3.6)} km/h</b><br>Auto: ${a} km/h<br>Mensch: ${ms} m : ${f(mt)} s = ${f(ms / mt)} m/s → <b>${f(mk)} km/h</b><br><br>Reihenfolge: <b>${order}</b>`,
+      merke: "Vergleichen geht nur mit der gleichen Einheit."
+    };
+  } },
+{ n: 6, lvl: "b", topic: "9a", n2h: true, title: "Zeit als Dezimalzahl", lz: "Ich kann Zeiten wie 2:15:18 h als Dezimalzahl schreiben und umgekehrt.",
+  make(R) {
+    const h = R.pick([1, 2, 3]), mm = R.pick([6, 12, 15, 24, 30, 36, 45, 48]), ss = R.pick([9, 18, 36, 54]);
+    const dec = h + mm / 60 + ss / 3600, d2 = R.pick([1.35, 2.15, 0.85, 1.6, 2.45, 1.05]), d3 = R.pick([0.4, 0.3, 0.7, 0.25, 0.9, 0.15]);
+    const tt = `${h}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")} h`;
+    return {
+      text: `Zeiten kann man in h, min und s angeben oder als Dezimalzahl in h.`,
+      parts: [num(`a) Schreibe ${tt} als Dezimalzahl.`, dec, "h", { dp: 3, tol: 0.0006, err: [E(h + mm / 100 + ss / 10000, "Minuten sind keine Hundertstel! Minuten : 60 und Sekunden : 3600.", 0.0006), E(h + mm / 60, "Die Sekunden fehlen noch: Sekunden : 3600.", 0.0006)] }),
+        { type: "hms", noSec: true, label: `b) Schreibe ${f(d2)} h in h und min.`, ans: d2 * 3600, tol: 1, err: [E(Math.floor(d2) * 3600 + Math.round((d2 % 1) * 100) * 60, `0.${String(Math.round((d2 % 1) * 100)).padStart(2, "0")} h sind nicht ${Math.round((d2 % 1) * 100)} min. Rechne den Dezimalteil mal 60.`)] },
+        num(`c) Wie viele Minuten sind ${f(d3)} h?`, d3 * 60, "min", { err: [E(d3 * 100, "Eine Stunde hat 60 min, nicht 100. Rechne mal 60.")] })],
+      hints: ["Wie viele Minuten hat eine Stunde, wie viele Sekunden?",
+        "Minuten : 60 → Stunden<br>Sekunden : 3600 → Stunden<br>Zurück: Dezimalteil · 60 → Minuten",
+        `a) Rechne die ${mm} min und die ${ss} s einzeln in h um und zähle dann zusammen.`],
+      sol: `a) ${mm} min = ${mm} : 60 = ${f(mm / 60)} h<br>${ss} s = ${ss} : 3600 = ${f(ss / 3600, 4)} h<br>→ ${h} + ${f(mm / 60)} + ${f(ss / 3600, 4)} = <b>${f(dec, 4)} h</b><br><br>b) ${f(d2 % 1)} · 60 = ${f((d2 % 1) * 60)} min → <b>${Math.floor(d2)} h ${Math.round((d2 % 1) * 60)} min</b><br>c) ${f(d3)} · 60 = <b>${f(d3 * 60)} min</b>`,
+      merke: "Minuten : 60, Sekunden : 3600 – und zurück: mal 60."
+    };
+  } },
+{ n: 7, lvl: "b", topic: "9a", title: "Schneller laufen", lz: "Ich kann mit Prozenten vergleichen, wie sich Zeit und Geschwindigkeit verändern.",
+  make(R) {
+    const [nm, pr] = R.pick(NAMES), d = R.pick([200, 400, 800]), t = R.pick([80, 100, 120, 160]), p = R.pick([20, 25, 40, 50]);
+    const t2 = t * (1 - p / 100), v1 = d / t, v2 = d / t2, inc = (v2 / v1 - 1) * 100;
+    return {
+      text: `${nm} läuft ${d} m in ${t} s. Nach dem Training braucht ${pr.toLowerCase()} ${p} % weniger Zeit.`,
+      parts: [num(`a) Wie lange braucht ${pr.toLowerCase()} jetzt?`, t2, "s", { err: [E(t * p / 100, `Das ist die eingesparte Zeit. Die neue Zeit ist ${t} s minus diese Zeit.`), E(t * (1 + p / 100), "Weniger Zeit heisst: die Zeit wird kleiner.")] }),
+        num("b) Um wie viel Prozent ist die Geschwindigkeit gestiegen? Vorsicht!", inc, "%", { tol: 0.5, err: [E(100 + inc, `Das ist die neue Geschwindigkeit im Vergleich zur alten (alt = 100 %). Gefragt ist, um wie viel Prozent sie gestiegen ist: Ziehe die 100 % ab.`, 0.6), E(1 + inc / 100, "Das ist der Faktor (neu : alt). Gefragt ist die Zunahme in Prozent: minus 1, dann mal 100.", 0.006), E(100 - p, `${100 - p} % ist der Anteil der Zeit, der übrig bleibt – nicht die Zunahme der Geschwindigkeit.`, 0.01), E(p, `Genau das ist die Falle: ${p} % weniger Zeit heisst nicht ${p} % mehr Geschwindigkeit. Rechne beide Geschwindigkeiten aus.`, 0.01)] })],
+      hints: ["Rechne zuerst die neue Zeit aus. Danach die Geschwindigkeit vorher und nachher.",
+        "v = s : t für beide Zeiten<br>Zunahme in % = (nachher − vorher) : vorher · 100",
+        `a) ${p} % weniger Zeit heisst: Es bleiben ${100 - p} % der Zeit übrig.`],
+      sol: `a) ${t} s · ${f(1 - p / 100)} = <b>${f(t2)} s</b><br><br>b) vorher: ${d} : ${t} = ${f(v1)} m/s<br>nachher: ${d} : ${f(t2)} = ${f(v2)} m/s<br>Zunahme: ${f(v2 - v1)} : ${f(v1)} ≈ <b>${fx(inc, 1)} %</b> – also nicht ${p} %!`,
+      merke: `${p} % weniger Zeit heisst ≈ ${fx(inc, 1)} % mehr Geschwindigkeit.`
+    };
+  } },
+{ n: 8, lvl: "g", topic: "9a", n2h: true, title: "Marathon-Weltrekord", lz: "Ich kann längere Textaufgaben zur Geschwindigkeit in mehreren Schritten lösen.",
+  make(R) {
+    const T = 2 * 3600 + 35, km = 42.195, v = km / (T / 3600);
+    const j = R.pick([380, 392, 405, 371, 398]), m = R.pick([430, 444, 458, 451, 466]), k = km / 2;
+    return {
+      text: `2023 lief Kelvin Kiptum den Marathon (42.195 km) in 2:00:35 h.<br><br>Schulhausrekord über 2 km: Jungs ${mmss(j)}, Mädchen ${mmss(m)}.`,
+      parts: [num("a) Berechne Kiptums Durchschnittsgeschwindigkeit (2 Dezimalen).", v, "km/h", { tol: 0.02, err: [E(km / 2.35, "2:00:35 h ist nicht 2.35 h. 35 s = 35 : 3600 h.", 0.05), E(km / 2.0035, "2:00:35 h ist nicht 2.0035 h. 35 s = 35 : 3600 h.", 0.01)] }),
+        num("b) Wie schnell war er in m/s?", v / 3.6, "m/s", { dp: 2, tol: 0.015, err: [E(v * 3.6, T_DIR, 0.1)] }),
+        { type: "hms", label: "c) Wie lange bräuchten die Jungs für den Marathon, wenn sie nie langsamer würden?", ans: k * j, tol: 60 },
+        { type: "hms", label: "d) … und die Mädchen?", ans: k * m, tol: 60 },
+        yn("e) Wären sie schneller als Kiptum?", false)],
+      hints: ["Schreibe zuerst die Zeit 2:00:35 h als Dezimalzahl in h.",
+        "35 s = 35 : 3600 h<br>v = s : t<br>km/h → m/s: : 3.6<br>c) Wie oft passen 2 km in 42.195 km?",
+        `Schritt 1: Schreibe die Zeit nur in h (Minuten : 60, Sekunden : 3600).`],
+      sol: `a) 2:00:35 h = 2 + 35 : 3600 ≈ 2.0097 h<br>v = 42.195 : 2.0097 ≈ <b>${fx(v, 2)} km/h</b><br>b) ${fx(v, 2)} : 3.6 ≈ <b>${fx(v / 3.6, 2)} m/s</b><br>c) Marathon = 21.0975-mal 2 km<br>Jungs: ${mmss(j)} = ${j} s → 21.0975 · ${j} ≈ ${Math.round(k * j)} s ≈ <b>${hms(k * j)}</b><br>d) Mädchen: ${mmss(m)} = ${m} s → ≈ ${Math.round(k * m)} s ≈ <b>${hms(k * m)}</b><br>e) <b>Nein</b>, beide langsamer als Kiptum (2:00:35).`,
+      merke: "Zuerst die Zeit als Dezimalzahl (oder in s), dann rechnen."
+    };
+  } },
+{ n: 9, lvl: "a", topic: "9a", title: "Zugfahrt", lz: "Ich kann mit Geschwindigkeit und Zeit den Weg berechnen.",
+  make(R) {
+    const t = R.pick([15, 20, 30, 40, 45, 50]), v = R.pick([60, 90, 120, 150, 180]), s = v * t / 60;
+    return {
+      pic: PIC.zug(v, t), text: `Ein Zug fährt ${t} min lang mit ${v} km/h.`,
+      parts: [num("Wie weit kommt er?", s, "km", { err: [E(v * t, T_MIN), E(v * t / 100, `${t} min sind nicht 0.${t} h. Teile durch 60: ${t} : 60.`), E(v / (t / 60), "Für den Weg rechnest du mal: s = v · t.")] })],
+      hints: ["Welche Formel brauchst du für den Weg?",
+        `s = v · t. Die Zeit muss in h sein, weil v in km/h ist: ${m60(t)}.`,
+        `Setze ein: s = ${v} km/h · (Zeit in h).`],
+      sol: `${m60(t)}<br><br>s = v · t = ${v} km/h · ${f(t / 60)} h = <b>${f(s)} km</b>`,
+      merke: "s = v · t – Zeit in h, wenn v in km/h ist."
+    };
+  } },
+{ n: 10, lvl: "a", topic: "9a", title: "Blitz und Donner", lz: "Ich kann mit Weg und Geschwindigkeit die Zeit berechnen.",
+  make(R) {
+    const k = R.pick([2, 3, 4, 5, 6, 7, 8]), dkm = 0.34 * k, ts = R.pick([2, 3, 4, 5, 6].filter(x => x !== k));
+    return {
+      pic: PIC.gewitter(), text: `Der Schall ist etwa 340 m/s schnell.`,
+      parts: [num(`a) Ein Gewitter ist ${f(dkm)} km entfernt. Wie viele Sekunden nach dem Blitz hörst du den Donner?`, k, "s", { err: [E(dkm / 340, "Der Weg ist noch in km. Rechne ihn zuerst in m um (mal 1000).", 1e-4), E(340 / (dkm * 1000), "Umgekehrt: t = Weg : Geschwindigkeit.", 1e-3), E(340 / dkm, "Umgekehrt: t = Weg : Geschwindigkeit, und den Weg in m.", 1)] }),
+        num(`b) Du zählst ${ts} s. Wie weit weg ist das Gewitter?`, 340 * ts, "m", { err: [E(340 / ts, "Für den Weg rechnest du mal: s = v · t.")] })],
+      hints: ["Passende Einheiten: Wenn v in m/s ist, brauchst du den Weg in m und die Zeit in s.",
+        "a) km in m umrechnen, dann t = s : v.&nbsp;&nbsp; b) s = v · t.",
+        `a) Achtung Einheiten: 340 m/s, also den Weg zuerst in m umrechnen.`],
+      sol: `a) ${f(dkm)} km = ${f(dkm * 1000)} m<br>t = s : v = ${f(dkm * 1000)} : 340 = <b>${k} s</b><br><br>b) s = v · t = 340 · ${ts} = <b>${340 * ts} m</b>`,
+      merke: "Passende Einheiten: m und s ergeben m/s."
+    };
+  } },
+{ n: 11, lvl: "a", topic: "9a", title: "Zwei Geraden", lz: "Ich kann aus einem Weg-Zeit-Diagramm Geschwindigkeiten ablesen.",
+  make(R) {
+    const vf = R.pick([60, 70, 80]), vs = R.pick([20, 25, 30, 40]), aFast = R.int(0, 1) === 1;
+    const vA = aFast ? vf : vs, vB = aFast ? vs : vf;
+    const svg = diagram({ tmax: 2, tstep: 0.5, smax: 160, sgrid: 20, slab: 40, lines: [
+      { pts: [[0, 0], [2, 2 * vA]], color: "#E5484D", label: "A", lt: [1.5, 1.5 * vA] },
+      { pts: [[0, 0], [2, 2 * vB]], color: "#3E63DD", label: "B", lt: [1.75, 1.75 * vB] }] });
+    const rd = "Du hast den Weg nach 2 h abgelesen. Für die Geschwindigkeit teilst du noch durch die Zeit.";
+    return {
+      text: svg,
+      parts: [mc("a) Wer ist schneller?", aFast ? "A" : "B", [aFast ? "B" : "A"], R, true),
+        mc("b) Woran siehst du das?", "Die Gerade ist steiler.", ["Die Gerade ist länger.", "Die Gerade beginnt im Nullpunkt.", "Die Gerade ist rot."], R),
+        num("c) Berechne die Geschwindigkeit von A.", vA, "km/h", { err: [E(2 * vA, rd)] }), num("d) Berechne die Geschwindigkeit von B.", vB, "km/h", { err: [E(2 * vB, rd)] })],
+      hints: ["Schau, welche Gerade steiler ansteigt.",
+        "Lies bei 2 h ab, wie viele km jeder gefahren ist. Dann v = s : t.",
+        `Lies bei 2 h ab: Wie viele km hat A geschafft, wie viele B?`],
+      sol: `a/b) <b>${aFast ? "A" : "B"}</b> ist schneller: Die Gerade ist steiler.<br><br>Ablesen bei 2 h:<br>A: ${2 * vA} km : 2 h = <b>${vA} km/h</b><br>B: ${2 * vB} km : 2 h = <b>${vB} km/h</b>`,
+      merke: "Je steiler die Gerade, desto schneller."
+    };
+  } },
+{ n: 12, lvl: "a", topic: "9a", title: "Anhalteweg", lz: "Ich kann mit den Faustregeln den Reaktionsweg, den Bremsweg und den Anhalteweg berechnen.",
+  make(R) {
+    const v = R.pick([30, 40, 50, 60, 70, 80, 90, 100, 120]), q = v / 10;
+    const sit = R.pick(["Plötzlich rennt ein Kind auf die Strasse.", "Plötzlich springt ein Reh auf die Strasse.", "Vorne bremst plötzlich ein Lastwagen."]);
+    return {
+      pic: PIC.anhalte(v), text: `Ein Auto fährt ${v} km/h. ${sit}<br><br>Rechne mit den Faustregeln.`,
+      parts: [num("a) Wie lang ist der Reaktionsweg?", 3 * q, "m", { err: [E(q * q, "Das ist der Bremsweg. Reaktionsweg = (v : 10) · 3.")] }),
+        num("b) Wie lang ist der Bremsweg?", q * q, "m", { err: [E(3 * q, "Das ist der Reaktionsweg. Bremsweg = (v : 10) · (v : 10)."), E(2 * q, "Bremsweg = (v : 10) · (v : 10), nicht mal 2.")] }),
+        num("c) Wie lang ist der Anhalteweg?", 3 * q + q * q, "m", { err: [E(q * q, "Das ist nur der Bremsweg. Anhalteweg = Reaktionsweg + Bremsweg."), E(3 * q, "Das ist nur der Reaktionsweg. Anhalteweg = Reaktionsweg + Bremsweg.")] })],
+      hints: ["Kennst du die beiden Faustregeln? Beide beginnen mit v : 10.",
+        "Reaktionsweg = (v : 10) · 3<br>Bremsweg = (v : 10) · (v : 10)<br>Anhalteweg = Reaktionsweg + Bremsweg",
+        `Schritt 1: v : 10 = ${q}. Setze diese Zahl in die beiden Faustregeln ein.`],
+      sol: `v : 10 = ${v} : 10 = ${q}<br><br>a) Reaktionsweg = ${q} · 3 = <b>${3 * q} m</b><br>b) Bremsweg = ${q} · ${q} = <b>${q * q} m</b><br>c) Anhalteweg = ${3 * q} m + ${q * q} m = <b>${3 * q + q * q} m</b>`,
+      merke: "Reaktionsweg (v:10)·3 · Bremsweg (v:10)·(v:10)"
+    };
+  } },
+{ n: 13, lvl: "b", topic: "9a", title: "Wanderung mit Pause", lz: "Ich kann ein Weg-Zeit-Diagramm lesen und daraus Geschwindigkeiten ablesen.",
+  make(R) {
+    const [v1, t1, pz, v2, t2] = R.pick([[4, 2, 1, 3, 2], [5, 2, 1, 2, 2], [3, 2, 1, 4, 2], [4, 1, 1, 3, 3], [2, 1, 1, 3, 3], [3, 1, 1, 2, 3]]);
+    const s1 = v1 * t1, tot = s1 + v2 * t2, smax = Math.ceil(tot / 2) * 2, T = t1 + pz + t2;
+    const svg = diagram({ tmax: T, tstep: 1, smax, sgrid: 1, slab: 2, lines: [{ pts: [[0, 0], [t1, s1], [t1 + pz, s1], [T, tot]], color: "#3E63DD" }] });
+    return {
+      text: `${svg}Das Diagramm zeigt die Wanderung einer Gruppe.`,
+      parts: [mc(`a) Was passiert zwischen ${t1} h und ${t1 + pz} h?`, "Die Gruppe macht Pause.", ["Die Gruppe geht sehr schnell.", "Die Gruppe geht zurück.", "Die Gruppe geht bergauf."], R),
+        num(`b) Wie schnell ist die Gruppe zwischen 0 und ${t1} h?`, v1, "km/h", { err: t1 > 1 ? [E(s1, "Das ist der Weg. Teile noch durch die Zeit.")] : [] }),
+        num(`c) Wie schnell ist sie zwischen ${t1} und ${t1 + pz} h?`, 0, "km/h", { err: [E(s1, "Während der Pause kommt die Gruppe nicht weiter. Wie viele km pro Stunde sind das?")] }),
+        num(`d) Wie schnell ist sie zwischen ${t1 + pz} und ${T} h?`, v2, "km/h", { err: [E(tot / t2, `Nimm nur den Weg in diesem Abschnitt: ${tot} km − ${s1} km.`), E(v2 * t2, "Das ist der Weg in diesem Abschnitt. Teile noch durch die Zeit.")] }),
+        num("e) Berechne die Durchschnittsgeschwindigkeit für die ganze Wanderung.", tot / T, "km/h", { tol: 0.01, err: [E(tot / (T - pz), "Die Pause zählt mit! Teile durch die ganze Zeit.", 0.01), E((v1 + v2) / 2, "Nicht die Geschwindigkeiten mitteln: Durchschnitt = ganzer Weg : ganze Zeit.", 0.01), E((v1 + v2) / 3, "Nicht die Geschwindigkeiten mitteln: Durchschnitt = ganzer Weg : ganze Zeit.", 0.01)] })],
+      hints: ["Was bedeutet es, wenn die Linie im Weg-Zeit-Diagramm waagrecht ist?",
+        "Pro Abschnitt: v = Weg : Zeit<br>Durchschnitt = ganzer Weg : ganze Zeit (die Pause zählt mit)",
+        `Abschnitt 1: Lies Weg und Zeit am Anfang und am Ende des Abschnitts ab. Für den Durchschnitt: ganzer Weg und ganze Zeit (mit Pause).`],
+      sol: `a) Die Linie ist waagrecht: Die Gruppe macht <b>Pause</b>.<br><br>b) 0–${t1} h: ${s1} : ${t1} = <b>${v1} km/h</b><br>c) ${t1}–${t1 + pz} h: <b>0 km/h</b><br>d) ${t1 + pz}–${T} h: ${v2 * t2} : ${t2} = <b>${v2} km/h</b><br><br>e) ${tot} km : ${T} h = <b>${isNice(tot / T) ? f(tot / T) : "≈ " + fx(tot / T, 1)} km/h</b> (Pause zählt mit!)`,
+      merke: "Durchschnitt = ganzer Weg : ganze Zeit – mit Pausen."
+    };
+  } },
+{ n: 14, lvl: "b", topic: "9a", title: "Doppelt so schnell", lz: "Ich kann mit dem Anhalteweg Situationen im Verkehr beurteilen.",
+  make(R) {
+    const v = R.pick([40, 50, 60]), [nm] = R.pick(NAMES), a1 = AW(v), a2 = AW(2 * v);
+    return {
+      text: `${nm} behauptet: «Bei ${2 * v} km/h ist der Anhalteweg doppelt so lang wie bei ${v} km/h.»<br><br>Prüfe die Aussage mit den Faustregeln.`,
+      parts: [num(`a) Wie lang ist der Anhalteweg bei ${v} km/h?`, a1, "m", { err: [E((v / 10) ** 2, "Das ist nur der Bremsweg. Zähle den Reaktionsweg dazu.")] }),
+        num(`b) Wie lang ist er bei ${2 * v} km/h?`, a2, "m", { err: [E(2 * a1, "Nicht einfach verdoppeln – rechne mit den Faustregeln nach."), E((v / 5) ** 2, "Das ist nur der Bremsweg. Zähle den Reaktionsweg dazu.")] }),
+        mc("c) Stimmt die Aussage?", "Nein. Er ist mehr als dreimal so lang, weil der Bremsweg viermal so lang wird.",
+          ["Ja, doppelt so schnell heisst doppelt so langer Anhalteweg.", "Nein. Er ist weniger als doppelt so lang.", "Ja, weil der Reaktionsweg doppelt so lang wird."], R)],
+      hints: ["Rechne beide Anhaltewege mit den Faustregeln aus und vergleiche.",
+        "Reaktionsweg = (v : 10) · 3<br>Bremsweg = (v : 10) · (v : 10)<br>Anhalteweg = Reaktionsweg + Bremsweg<br>Achte besonders auf den Bremsweg.",
+        `Rechne zuerst den Anhalteweg bei ${v} km/h. Dann bei ${2 * v} km/h und vergleiche.`],
+      sol: `a) ${v} km/h: ${3 * v / 10} m + ${(v / 10) ** 2} m = <b>${a1} m</b><br>b) ${2 * v} km/h: ${6 * v / 10} m + ${(v / 5) ** 2} m = <b>${a2} m</b><br><br>c) <b>Nein.</b> Der Anhalteweg ist mehr als dreimal so lang. Beim Bremsweg rechnet man (v:10)·(v:10). Doppelt so schnell → viermal so langer Bremsweg.`,
+      merke: "Doppelte Geschwindigkeit = vierfacher Bremsweg."
+    };
+  } },
+{ n: 15, lvl: "b", topic: "9a", title: "Nebel", lz: "Ich kann mit dem Anhalteweg Situationen im Verkehr beurteilen.",
+  make(R) {
+    const k = R.pick([30, 40, 50, 60, 70, 80]), lo = AW(k), hi = AW(k + 10);
+    const ds = []; for (let d = 5 * Math.ceil(lo / 5); d < hi; d += 5) if (d > lo) ds.push(d);
+    const d = R.pick(ds), fast = k + 10, slow = k;
+    const e = v => [E((v / 10) ** 2, "Das ist nur der Bremsweg. Zähle den Reaktionsweg dazu."), E(0.3 * v, "Das ist nur der Reaktionsweg. Zähle den Bremsweg dazu.")];
+    return {
+      pic: PIC.nebel(d), text: `Im Nebel siehst du nur ${d} m weit.`,
+      parts: [num(`a) Wie lang ist der Anhalteweg bei ${fast} km/h?`, AW(fast), "m", { err: e(fast) }), yn(`b) Kannst du mit ${fast} km/h rechtzeitig anhalten?`, false),
+        num(`c) Wie lang ist der Anhalteweg bei ${slow} km/h?`, AW(slow), "m", { err: e(slow) }), yn(`d) Und mit ${slow} km/h?`, true)],
+      hints: ["Du kannst rechtzeitig anhalten, wenn der Anhalteweg kürzer ist als die Sichtweite.",
+        "Reaktionsweg = (v : 10) · 3<br>Bremsweg = (v : 10) · (v : 10)<br>Anhalteweg = Reaktionsweg + Bremsweg<br>Vergleiche dann mit der Sichtweite.",
+        `Rechne den Anhalteweg bei ${fast} km/h. Ist er länger oder kürzer als ${d} m?`],
+      sol: `a/b) ${fast} km/h: ${f(0.3 * fast)} m + ${(fast / 10) ** 2} m = <b>${AW(fast)} m</b> → länger als ${d} m. <b>Zu schnell!</b><br><br>c/d) ${slow} km/h: ${f(0.3 * slow)} m + ${(slow / 10) ** 2} m = <b>${AW(slow)} m</b> → kürzer als ${d} m. <b>Das reicht.</b>`,
+      merke: "Der Anhalteweg muss kürzer sein als die Sichtweite."
+    };
+  } },
+{ n: 16, lvl: "g", topic: "9a", n2h: true, title: "Wo treffen sie sich?", lz: "Ich kann grafisch bestimmen, wann und wo sich zwei Fahrzeuge kreuzen.",
+  make(R) {
+    const [[n1], [n2]] = R.shuffle(NAMES).slice(0, 2), v1 = R.pick([15, 18, 20, 24]), v2 = R.pick([10, 12, 16]), t = R.pick([1.5, 2, 2.5, 3]);
+    const d = (v1 + v2) * t, st = R.pick([480, 540, 810, 840]), smax = Math.ceil(d / 10) * 10, big = smax > 80;
+    return {
+      text: `${n1} und ${n2} wohnen ${f(d)} km voneinander entfernt. Um ${clock(st)} fahren beide mit dem Velo los – aufeinander zu. ${n1} fährt ${v1} km/h, ${n2} ${v2} km/h.<br><br><span class="note">Löse grafisch im Weg-Zeit-Diagramm. Die km-Achse zeigt die Entfernung von ${n1}s Zuhause: ${n1}s Zuhause liegt bei 0 km (unten), ${n2}s Zuhause oben. Setze für beide den Startpunkt auf der km-Achse und einen zweiten Punkt.</span>`,
+      parts: [{ type: "plot", label: "a) Zeichne beide Fahrten ein.", who: [n1, n2], v1, v2, d, st, smax, tmax: Math.max(3, Math.ceil(t + 1)), sl: big ? 20 : 10, sg: big ? 10 : 5 },
+        { type: "clock", label: "b) Lies ab: Um wie viel Uhr treffen sie sich?", ans: st + t * 60, tol: 5,
+        err: [E(st + d / v1 * 60, `So lange bräuchte ${n1} allein. Lies beim Schnittpunkt der beiden Linien ab.`, 5)] },
+        num(`c) Lies ab: Wie weit ist der Treffpunkt von ${n1}s Zuhause entfernt?`, v1 * t, "km", { read: true, tol: big ? 2 : 1, err: [E(v2 * t, `Das ist der Weg von ${n2}. Gefragt ist die Entfernung von ${n1}s Zuhause.`, 0.5), E(d / 2, "Sie treffen sich nicht in der Mitte – sie sind verschieden schnell.", 0.5)] })],
+      hints: [`Wo sind die beiden um ${clock(st)}? Das sind die Startpunkte auf der km-Achse (gemessen ab ${n1}s Zuhause). Wo ist jede Person nach 1 h?`,
+        `Start: ${n1} bei 0 km, ${n2} bei ${f(d)} km.<br>Nach 1 h (um ${clock(st + 60)}): ${n1} bei ${v1} km, ${n2} bei ${f(d)} − ${v2} km.<br>Der Schnittpunkt der Linien ist der Treffpunkt.`,
+        "Fahre vom Schnittpunkt senkrecht nach unten (Uhrzeit) und waagrecht nach links (km)."],
+      sol: `Im Diagramm: ${n1} von 0 km nach oben (nach 1 h bei ${v1} km), ${n2} von ${f(d)} km nach unten (nach 1 h bei ${f(d - v2)} km).<br>Die Linien schneiden sich um <b>${clock(st + t * 60)}</b> bei <b>${f(v1 * t)} km</b>.<br><br>Kontrolle mit Rechnung: Pro Stunde kommen sie sich ${v1} + ${v2} = ${v1 + v2} km näher → ${f(d)} : ${v1 + v2} = ${f(t)} h.`,
+      merke: "Treffpunkt = Schnittpunkt der beiden Linien im Weg-Zeit-Diagramm."
+    };
+  } },
+{ n: 25, lvl: "a", topic: "9b", title: "Wanderweg", lz: "Ich kann die Steigungszahl als Bruch, Dezimalzahl und Prozentzahl angeben.",
+  make(R) { return slopeCard(R, "Ein Wanderweg", [100, 150, 200, 300], [3, 7, 9, 11, 14]); } },
+{ n: 26, lvl: "a", topic: "9b", title: "Schild … %", lz: "Ich kann erklären, was ein Verkehrsschild mit z. B. 12 % bedeutet.",
+  make(R) {
+    const p = R.pick([7, 9, 11, 13, 14]);
+    return {
+      pic: PIC.schild(p, false), text: `Ein Verkehrsschild zeigt Steigung ${p} %. Wie viele Meter steigt die Strasse auf …`,
+      parts: [num("a) 100 m horizontal?", p, "m"), num("b) 50 m horizontal?", p / 2, "m", { err: [E(p * 2, "50 m ist kürzer als 100 m – also steigt es weniger.")] }),
+        num("c) 1 km horizontal?", p * 10, "m", { err: [E(p, "1 km = 1000 m, das sind 10-mal 100 m."), E(p * 1000, "1 km = 1000 m = 10 · 100 m. Also 10-mal so viel, nicht 1000-mal.")] })],
+      hints: ["Prozent heisst «pro 100». Worauf beziehen sich die 100 hier?",
+        `${p} % heisst: auf 100 m horizontal ${p} m höher. 50 m ist die Hälfte, 1 km = 1000 m = 10 · 100 m.`,
+        `a) Lies das direkt aus «${p} %» ab. b) und c): Wie viel kürzer bzw. länger als 100 m?`],
+      sol: `${p} % heisst: auf 100 m horizontal ${p} m höher.<br><br>a) <b>${p} m</b><br>b) halb so weit → <b>${f(p / 2)} m</b><br>c) 1 km = 1000 m = 10 · 100 m → <b>${p * 10} m</b>`,
+      merke: "Prozent = «pro 100 m horizontal»."
+    };
+  } },
+{ n: 27, lvl: "b", topic: "9b", title: "Dreiecke zeichnen", lz: "Ich kann zu einer Steigungszahl ein Steigungsdreieck zeichnen.",
+  make(R) {
+    const b = R.pick([4, 5, 6]), p1 = R.pick([20, 30, 40, 50]), p2 = R.pick([120, 150, 160]);
+    return {
+      text: `Zeichne je ein Steigungsdreieck mit ${b} cm horizontaler Länge.<br><br><span class="note">Ziehe die Ecke nach oben, bis die Höhe stimmt (oder tippe auf − und +). Ein Häuschen = 0.5 cm.</span>`,
+      parts: [tri(`a) ${p1} %`, b, p1, b * p2 / 100), tri(`b) ${p2} %`, b, p2, b * p2 / 100),
+        mc("c) Welches Dreieck ist steiler als 45°?", "b)", ["a)", "beide", "keines"], R, true)],
+      hints: ["Zuerst zeichnest du die horizontale Länge. Wie hoch muss das Dreieck werden?",
+        "Höhe = horizontale Länge · Steigungszahl (Prozent als Dezimalzahl). Steiler als 45° heisst: Höhe grösser als horizontale Länge.",
+        `a) ${p1} % als Dezimalzahl schreiben, dann mal ${b} cm.`],
+      sol: `Höhe = horizontale Länge · Steigungszahl<br>a) ${b} cm · ${f(p1 / 100)} = <b>${f(b * p1 / 100)} cm</b><br>b) ${b} cm · ${f(p2 / 100)} = <b>${f(b * p2 / 100)} cm</b>${triangles(b, [p1, p2])}c) <b>${p2} %</b> ist steiler als 45°, weil die Höhe grösser ist als die horizontale Länge.`,
+      merke: "Zuerst die horizontale Länge, dann die Höhe senkrecht."
+    };
+  } },
+{ n: 28, lvl: "b", topic: "9b", title: "Hausdächer", lz: "Ich kann begründen, warum 100 % einem Winkel von 45° entsprechen und warum es mehr als 100 % geben kann.",
+  make(R) {
+    const [h, L] = R.pick([[5, 4], [3, 4], [6, 5], [4, 5], [3, 2], [2, 4]]), p = h / L * 100;
+    return {
+      pic: PIC.daecher(h, L), text: `Ein Dach ist genau 45° steil. Ein anderes Dach ist ${h} m hoch bei ${L} m horizontaler Länge.`,
+      parts: [num("a) Welche Steigungszahl hat das 45°-Dach?", 100, "%", { err: [E(45, "45 ist der Winkel, nicht die Steigungszahl. Wie lang sind Höhe und horizontale Länge bei 45°?")] }),
+        num("b) Welche Steigungszahl hat das andere Dach?", p, "%", { err: [E(L / h * 100, "Umgekehrt: Steigungszahl = Höhe : horizontale Länge."), E(h / L, "Richtig gerechnet – jetzt noch in Prozent: mal 100.")] }),
+        yn("c) Ist das andere Dach steiler als 45°?", p > 100)],
+      hints: ["Wie lang sind Höhe und horizontale Länge bei einem Winkel von 45° im Vergleich?",
+        "Bei 45° sind Höhe und horizontale Länge gleich lang. Steigungszahl = Höhe : horizontale Länge.",
+        `a) Bei 45°: Höhe : horizontale Länge = ? : ?`],
+      sol: `a) Bei 45° sind Höhe und horizontale Länge gleich lang → 1 = <b>100 %</b>.<br><br>b) ${h} : ${L} = ${f(h / L)} = <b>${f(p)} %</b><br>c) ${p > 100 ? "<b>Ja</b>, steiler als 45°, weil die Höhe grösser ist als die horizontale Länge" : "<b>Nein</b>, flacher als 45°, weil die Höhe kleiner ist als die horizontale Länge"}.`,
+      merke: "100 % = 45°. Mehr als 100 % ist möglich."
+    };
+  } },
+{ n: 17, lvl: "a", topic: "9b", title: "Steigungszahl", lz: "Ich kann die Steigungszahl als Bruch, Dezimalzahl und Prozentzahl angeben.",
+  make(R) { return slopeCard(R, "Eine Strasse", [200, 250, 400, 500], [4, 5, 6, 8, 10, 12]); } },
+{ n: 18, lvl: "a", topic: "9b", title: "Verkehrsschild", lz: "Ich kann erklären, was ein Verkehrsschild mit z. B. 12 % bedeutet.",
+  make(R) {
+    const p = R.pick([8, 10, 12, 15, 16, 20]), L1 = R.pick([150, 200, 250, 300, 350]), L2 = R.pick([100, 150, 200, 250, 300].filter(x => x !== L1)), h2 = L2 * p / 100;
+    return {
+      pic: PIC.schild(p, true), text: `Ein Schild zeigt Gefälle ${p} %.`,
+      parts: [mc("a) Was bedeutet das?", `Auf 100 m horizontal geht es ${p} m hinunter.`, [`Auf ${p} m horizontal geht es 100 m hinunter.`, `Die Strasse ist ${p}° steil.`, `Auf 100 m geht es ${p} km hinunter.`], R),
+        num(`b) Wie viele m geht es auf ${L1} m horizontaler Länge hinunter?`, L1 * p / 100, "m", { err: [E(L1 * p, T_PCT), E(L1 / p, `Mal rechnen: ${L1} · ${f(p / 100)}.`)] }),
+        num(`c) Wie lang ist die horizontale Länge für ${f(h2)} m Höhenunterschied?`, L2, "m", { err: [E(h2 * p / 100, `Hier ist die Höhe gegeben: horizontale Länge = Höhe : ${f(p / 100)}.`), E(h2 / p, `Prozent als Dezimalzahl: ${p} % = ${f(p / 100)}. Rechne ${f(h2)} : ${f(p / 100)}.`)] })],
+      hints: ["Prozent heisst «pro 100». Hier: pro 100 m horizontaler Länge.",
+        `${p} % = ${f(p / 100)}<br>Höhe = horizontale Länge · ${f(p / 100)}<br>Horizontale Länge = Höhe : ${f(p / 100)}`,
+        `b) Setze ein: Höhe = ${L1} m · Steigungszahl (als Dezimalzahl).`],
+      sol: `a) Auf 100 m horizontal geht es ${p} m hinunter.<br><br>b) ${L1} · ${f(p / 100)} = <b>${f(L1 * p / 100)} m</b><br><br>c) ${f(h2)} : ${f(p / 100)} = <b>${L2} m</b>`,
+      merke: `${p} % = ${p} : 100 = ${f(p / 100)}`
+    };
+  } },
+{ n: 19, lvl: "a", topic: "9b", title: "Steigungsdreiecke", lz: "Ich kann zu einer Steigungszahl ein Steigungsdreieck zeichnen.",
+  make(R) {
+    const b = R.pick([4, 5, 6]);
+    const ps = [R.pick([20, 25, 30, 40]), R.pick([50, 60, 75, 80]), R.pick([120, 150, 200])];
+    return {
+      text: `Zeichne je ein Steigungsdreieck mit ${b} cm horizontaler Länge.<br><br><span class="note">Ziehe die Ecke nach oben, bis die Höhe stimmt (oder tippe auf − und +). Ein Häuschen = 0.5 cm.</span>`,
+      parts: ps.map((p, i) => tri(`${"abc"[i]}) ${p} %`, b, p, b * ps[2] / 100)),
+      hints: ["Die horizontale Länge ist bei allen gleich. Die Prozentzahl sagt, wie hoch es im Vergleich dazu geht.",
+        "Höhe = horizontale Länge · Steigungszahl. Prozent als Dezimalzahl: durch 100.",
+        `a) ${ps[0]} % als Dezimalzahl schreiben, dann mal ${b} cm.`],
+      sol: `Höhe = horizontale Länge · Steigungszahl<br>${ps.map((p, i) => `${"abc"[i]}) ${b} · ${f(p / 100)} = <b>${f(b * p / 100)} cm</b>`).join(" · ")}${triangles(b, ps)}`,
+      merke: "Waagrechte Seite zuerst, dann senkrecht hoch."
+    };
+  } },
+{ n: 20, lvl: "a", topic: "9b", title: "100 % = senkrecht?", lz: "Ich kann begründen, warum 100 % einem Winkel von 45° entsprechen und warum es mehr als 100 % geben kann.",
+  make(R) {
+    const [nm] = R.pick(NAMES);
+    return {
+      text: `${nm} sagt:<br>«100 % Steigung ist eine senkrechte Wand. Mehr als 100 % gibt es nicht.»<br><br>Überlege mit einem Steigungsdreieck.`,
+      parts: [yn("a) Stimmt die Aussage?", false),
+        mc("b) Wie steil ist eine Steigung von 100 %?", "45°", ["90°", "100°", "60°"], R),
+        mc("c) Warum?", "Höhe und horizontale Länge sind gleich lang.", ["Die Höhe ist 100 m.", "Die horizontale Länge ist 0.", "Die Strasse ist 100 m lang."], R),
+        mc("d) Gibt es mehr als 100 %?", "Ja, wenn die Höhe grösser ist als die horizontale Länge.", ["Nein, 100 % ist das Maximum.", "Ja, aber nur bei Gefälle."], R)],
+      hints: ["Zeichne ein Steigungsdreieck mit 100 %: Wie hoch ist es im Vergleich zur horizontalen Länge?",
+        "100 % = 1: Höhe : horizontale Länge = 1. Was für ein Dreieck ist das?",
+        "Zeichne ein rechtwinkliges Dreieck, bei dem beide Katheten gleich lang sind. Wie gross sind die Winkel?"],
+      sol: `<b>Nein.</b> Bei 100 % sind Höhe und horizontale Länge gleich lang. Das Dreieck ist rechtwinklig-gleichschenklig → Winkel <b>45°</b>.<br><br>Ist die Höhe grösser als die horizontale Länge, ist die Steigung über 100 % (z. B. 200 %).<br>Senkrecht wäre die horizontale Länge 0 – das geht nicht.`,
+      merke: "100 % = 45°. Steiler als 45° = über 100 %."
+    };
+  } },
+{ n: 21, lvl: "b", topic: "9b", n2h: true, title: "Rollstuhlrampe", lz: "Ich kann fehlende Längen im Steigungsdreieck berechnen, auch mit Pythagoras.",
+  make(R) {
+    const L = R.pick([8, 10, 12, 15]), p = R.pick([5, 6, 8]), h = L * p / 100, hyp = Math.hypot(L, h);
+    return {
+      text: `Eine Rampe muss ${f(h)} m Höhe überwinden. Sie darf höchstens ${p} % steil sein.`,
+      parts: [num("a) Wie lang muss sie horizontal mindestens sein?", L, "m", { err: [E(h * p / 100, "Hier ist die Höhe gegeben: horizontale Länge = Höhe : Steigungszahl."), E(h / p, T_PCT)] }),
+        num("b) Wie lang ist die Rampe selbst (schräg)? (2 Dezimalen)", hyp, "m", { tol: 0.011, err: [E(L + h, "Nicht addieren – die schräge Rampe ist die Hypotenuse: Pythagoras.", 0.011), E(Math.sqrt(L * L - h * h), "Die Rampe ist die längste Seite: √(a² + b²), nicht minus.", 0.011)] })],
+      hints: ["Zeichne ein Steigungsdreieck. Was ist gegeben: Höhe, horizontale Länge oder Steigungszahl?",
+        "Horizontale Länge = Höhe : Steigungszahl<br>Schräge Rampe = Hypotenuse → Pythagoras: √(a² + b²)",
+        `a) Gegeben sind die Höhe und die Steigungszahl. Welche Formel löst nach der horizontalen Länge auf?`],
+      sol: `a) horizontale Länge = Höhe : Steigungszahl = ${f(h)} : ${f(p / 100)} = <b>${L} m</b><br><br>b) Pythagoras: √(${L}² + ${f(h)}²) = √${f(L * L + h * h, 4)} ≈ <b>${fx(hyp, 2)} m</b>`,
+      merke: "Die schräge Strecke ist die Hypotenuse."
+    };
+  } },
+{ n: 22, lvl: "b", topic: "9b", title: "Bergbahn", lz: "Ich kann erklären, warum man bei Strassen und Bahnen die Steigungszahl auch mit der Länge der Strecke berechnen darf.",
+  make(R) {
+    const len = R.pick([8, 10, 12, 15]), p = R.pick([3, 4, 4.5, 5, 6]), rise = len * 1000 * p / 100, hor = Math.sqrt((len * 1000) ** 2 - rise ** 2);
+    return {
+      pic: PIC.bahn(len, rise), text: `Eine Bahnstrecke ist ${len} km lang und steigt dabei um ${f(rise)} m.`,
+      parts: [num("a) Berechne die Steigungszahl mit der Länge der Strecke.", p, "%", { tol: 0.01, err: [E(rise / len, "Gleiche Einheiten! Rechne die km zuerst in m um.", 0.5), E(p / 100, "Richtig gerechnet – jetzt noch in Prozent: mal 100.", 1e-4)] }),
+        num("b) Berechne die horizontale Länge mit Pythagoras (auf ganze m).", hor, "m", { tol: 1.5, err: [E(Math.sqrt((len * 1000) ** 2 + rise ** 2), "Die Strecke ist die längste Seite (Hypotenuse): √(Strecke² − Höhe²).", 1.5)] }),
+        mc("c) Warum darf man in a) mit der Länge der Strecke rechnen?", "Bei kleinen Steigungen ist die Strecke fast gleich lang wie die horizontale Länge.", ["Weil Bahnen immer gerade fahren.", "Weil man bei Bahnen nie Pythagoras braucht.", "Weil die Strecke immer kürzer ist als die horizontale Länge."], R)],
+      hints: ["Pass auf die Einheiten auf: km und m.",
+        `Steigungszahl = Höhe : Länge (beides in m). Horizontal: √(Strecke² − Höhe²).`,
+        `a) Schritt 1: ${len} km in m umrechnen.`],
+      sol: `a) ${f(rise)} m : ${len * 1000} m = ${f(p / 100, 3)} = <b>${f(p)} %</b><br><br>b) √(${len * 1000}² − ${f(rise)}²) ≈ <b>${Math.round(hor)} m</b><br>${f(rise)} : ${Math.round(hor)} ≈ ${f(rise / hor * 100, 3)} % – fast gleich.<br><br>c) Bei kleinen Steigungen ist der Unterschied winzig.`,
+      merke: "Bis ca. 20 %: Strecke ≈ horizontale Länge."
+    };
+  } },
+{ n: 23, lvl: "b", topic: "9b", title: "Quader", lz: "Ich kann Steigungszahlen in Körpern (Quader, Pyramide) berechnen.",
+  make(R) {
+    const [a, b, d] = R.pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15]]);
+    const h = R.pick([d, d, Math.round(d * 0.6), Math.round(d * 1.4)]), p = h / d * 100;
+    const cmp = Math.abs(p - 100) < 1e-9 ? "genau 45°" : p > 100 ? "steiler als 45°" : "flacher als 45°";
+    return {
+      pic: PIC.quader(a, b, h), text: `Ein Quader ist ${a} cm lang, ${b} cm breit und ${h} cm hoch. Gesucht ist die Steigungszahl der Raumdiagonale.`,
+      parts: [num("a) Wie lang ist die Diagonale der Grundfläche?", d, "cm", { err: [E(a + b, "Nicht addieren – die Diagonale berechnest du mit Pythagoras: √(Länge² + Breite²).")] }),
+        num("b) Welche Steigungszahl hat die Raumdiagonale?", p, "%", { tol: 0.06, err: [E(h / a * 100, "Die horizontale Länge ist die Diagonale der Grundfläche, nicht die Länge.", 0.06), E(h / b * 100, "Die horizontale Länge ist die Diagonale der Grundfläche, nicht die Breite.", 0.06), E(d / h * 100, "Umgekehrt: Steigungszahl = Höhe : horizontale Länge.", 0.06)] }),
+        mc("c) Welchem Winkel entspricht das?", cmp, ["genau 45°", "steiler als 45°", "flacher als 45°"].filter(x => x !== cmp), R, true)],
+      hints: ["Finde zuerst das Steigungsdreieck im Quader: Welche Strecke ist die horizontale Länge, welche die Höhe?",
+        "Die horizontale Länge ist die Diagonale der Grundfläche: √(Länge² + Breite²). Steigungszahl = Höhe : diese Diagonale.",
+        `Schritt 1: Diagonale der Grundfläche mit Pythagoras aus ${a} cm und ${b} cm.`],
+      sol: `a) Horizontale Länge = Diagonale der Grundfläche:<br>√(${a}² + ${b}²) = √${a * a + b * b} = <b>${d} cm</b><br><br>b) Steigungszahl = ${h} : ${d} = ${f(h / d, 3)} = <b>${fx(p, 1)} %</b><br>c) → <b>${cmp}</b>`,
+      merke: "Im Körper: zuerst das Steigungsdreieck finden."
+    };
+  } },
+{ n: 24, lvl: "g", topic: "9b", n2h: true, title: "Steigflug", lz: "Ich kann Steigung und Geschwindigkeit in Sachaufgaben verbinden.",
+  make(R) {
+    const p = R.pick([10, 15, 20, 25]), L = R.pick([10, 12, 15, 20]), v = R.pick([240, 270, 300, 360]);
+    const h = L * p / 100, s = Math.hypot(L, h), tm = s / v * 60;
+    return {
+      text: `Ein Flugzeug steigt mit ${p} % über ${L} km horizontale Länge. Es fliegt dabei ${v} km/h.`,
+      parts: [num("a) Wie viel Höhe gewinnt es?", h, "km", { err: [E(L * p, T_PCT), E(h * 1000, "Richtig, aber in m. Gefragt ist km.")] }),
+        num("b) Wie lang ist die geflogene Strecke? (2 Dezimalen)", s, "km", { tol: 0.011, err: [E(L + h, "Nicht addieren – die geflogene Strecke ist die Hypotenuse: Pythagoras.", 0.011)] }),
+        num("c) Wie lange dauert der Steigflug? (1 Dezimale)", tm, "min", { tol: 0.06, err: [E(s / v, "Das ist die Zeit in Stunden. Gefragt sind Minuten: mal 60.", 0.001), E(L / v * 60, "Das Flugzeug fliegt die schräge Strecke, nicht die horizontale Länge.", 0.06)] })],
+      hints: ["Zeichne zuerst das Steigungsdreieck. Danach brauchst du v = s : t.",
+        "Höhe = horizontale Länge · Steigungszahl<br>Geflogene Strecke = Hypotenuse (Pythagoras)<br>t = s : v, dann in Minuten (· 60)",
+        `a) Schritt 1: Prozent als Dezimalzahl, dann Höhe = horizontale Länge · Steigungszahl.`],
+      sol: `a) ${L} km · ${f(p / 100)} = <b>${f(h)} km</b><br><br>b) √(${L}² + ${f(h)}²) = √${f(L * L + h * h, 4)} ≈ <b>${fx(s, 2)} km</b><br><br>c) t = s : v = ${fx(s, 2)} : ${v} ≈ ${f(s / v, 4)} h<br>· 60 ≈ <b>${fx(tm, 1)} min</b>`,
+      merke: "Erst Steigungsdreieck, dann v = s : t."
+    };
+  } },
+];
+
+function slopeCard(R, what, Ls, Ps) {
+  const L = R.pick(Ls), p = R.pick(Ps), h = L * p / 100;
+  const g = gcd(Math.round(h * 100), L * 100);
+  return {
+    pic: PIC.hang(L, h, what === "Eine Strasse" ? "Strasse" : "Weg"), text: `${what} steigt auf ${L} m horizontaler Länge um ${f(h)} m.`,
+    parts: [{ type: "frac", label: "a) Gib die Steigungszahl als Bruch an.", ans: h / L, errFrac: [[L / h, "Umgekehrt: Höhe / horizontale Länge."]] },
+      num("b) … als Dezimalzahl:", p / 100, "", { err: [E(p, "Das ist die Prozentzahl. Als Dezimalzahl: durch 100."), E(L / h, "Umgekehrt: Höhe : horizontale Länge.")] }),
+      num("c) … in Prozent:", p, "%", { err: [E(p / 100, "Das ist die Dezimalzahl. In Prozent: mal 100.")] })],
+    hints: ["Die Steigungszahl vergleicht zwei Längen. Welche beiden?",
+      "Steigungszahl = Höhenunterschied : horizontale Länge<br>Als Bruch: Höhe / horizontale Länge<br>In Prozent: Dezimalzahl · 100",
+      `a) Schreibe den Bruch mit den Zahlen aus dem Text: Höhe oben, horizontale Länge unten.`],
+    sol: `Steigungszahl = Höhenunterschied : horizontale Länge<br><br>a) ${f(h)} : ${L} = <b>${f(h)}/${L}</b>${Number.isInteger(h) ? ` = ${Math.round(h * 100) / g}/${L * 100 / g}` : ""}<br>b) = <b>${f(p / 100)}</b><br>c) = <b>${p} %</b>`,
+    merke: "Höhe : horizontale Länge – nicht durch die schräge Strecke!"
+  };
+}
+function gcd(a, b) { while (b) [a, b] = [b, a % b]; return a; }
+
+/* ================= App ================= */
+const KEY = "lk" + CFG.id.toLowerCase() + "-v1";
+const ORDER = CFG.order;
+const fileBase = () => (CFG.kapLang + "_" + CFG.title).replace(/[^0-9A-Za-zÄÖÜäöüß.]+/g, "_");
+document.title = `Lernkärtchen ${CFG.kapLang} «${CFG.title}»`;
+{ const sb = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; }; sb("kLogo", CFG.kap); sb("kTitle", CFG.title + " · Lernkärtchen"); sb("kSub", CFG.sub); }
+const CARD = {}; CARDS.forEach(c => CARD[c.n] = c);
+const LV = { a: ["α", "Alpha", "lv-a"], b: ["β", "Beta", "lv-b"], g: ["γ", "Gamma", "lv-g"] };
+const NIV = { N1: "Niveau 1", N2: "Niveau 2", N2H: "Niveau 2 + Horizont" };
+const UNITS = { s: [["km", 1000], ["m", 1]], t: [["h", 3600], ["min", 60], ["s", 1]], v: [["km/h", 1 / 3.6], ["m/s", 1]] };
+const $ = s => document.querySelector(s);
+const ic = d => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
+const IC = { niv: ic('<path d="M4 20V14"/><path d="M10 20V9"/><path d="M16 20V4"/>'), focus: ic('<path d="M3 8V5a2 2 0 0 1 2-2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M21 16v3a2 2 0 0 1-2 2h-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="3"/>'),
+  cam: ic('<path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/>'),
+  book: ic('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 8h6"/>'),
+  again: ic('<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/>'),
+  done: ic('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'),
+  later: ic('<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>'),
+  stack: ic('<rect x="4" y="8" width="14" height="12" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/>'),
+  bulb: ic('<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>') };
+const LC = { a: "#22C55E", b: "#F59E0B", g: "#8B5CF6" };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function f(x, d = 3) {
+  let r = Math.round(x * 10 ** d) / 10 ** d;
+  if (Object.is(r, -0)) r = 0;
+  let s = String(r);
+  if (s.includes("e")) s = r.toFixed(d).replace(/\.?0+$/, "");
+  const [i, dec] = s.split(".");
+  const ii = Math.abs(r) >= 10000 ? i.replace(/\B(?=(\d{3})+(?!\d))/g, " ") : i;
+  return dec ? ii + "." + dec : ii;
+}
+function fx(x, d) { const [i, dec = ""] = f(x, d).split("."); return d ? i + "." + dec.padEnd(d, "0") : i; }
+function parseNum(s) {
+  if (s == null) return NaN;
+  s = String(s).trim().replace(/[\s'’  ]/g, "").replace(",", ".");
+  const m = s.match(/^[-+−]?(\d+\.?\d*|\.\d+)/);
+  return m ? parseFloat(m[0].replace("−", "-")) : NaN;
+}
+function rng(seed) {
+  let a = seed >>> 0;
+  const rand = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const R = { rand, int: (lo, hi) => lo + Math.floor(rand() * (hi - lo + 1)), pick: arr => arr[Math.floor(rand() * arr.length)],
+    shuffle: arr => { const b = [...arr]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1));[b[i], b[j]] = [b[j], b[i]]; } return b; } };
+  return R;
+}
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const nowHM = () => { const d = new Date(); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const dur = sec => { sec = Math.max(0, Math.round(sec)); const m = Math.floor(sec / 60), s = sec % 60; return `${m}:${String(s).padStart(2, "0")}`; };
+const dateCH = iso => { const [y, m, d] = iso.split("-"); return `${+d}.${+m}.${y}`; };
+
+/* ---------- Zustand ---------- */
+let storageOK = true;
+function fresh() { return { niv: null, name: "", stack: [], done: [], cur: null, stats: {}, set: { focus: false, calm: false, gg: true }, daily: null, hist: [], pause: null, ask: [] }; }
+let S = (() => {
+  try { const raw = localStorage.getItem(KEY); if (raw) return Object.assign(fresh(), JSON.parse(raw)); } catch (e) { storageOK = false; }
+  return fresh();
+})();
+if (S.cur && S.cur.stage === "gg") { S.cur.stage = "parts"; S.cur.gg = false; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOK = false; } }
+const inNiv = n => S.niv !== "N2" || !CARD[n].n2h;
+function rebuildStack() {
+  S.ask = (S.ask || []).filter(n => !S.done.includes(n));
+  const keep = S.stack.filter(n => inNiv(n) && !S.done.includes(n) && !S.ask.includes(n));
+  const rest = ORDER.filter(n => inNiv(n) && !S.done.includes(n) && !S.ask.includes(n) && !keep.includes(n) && !(S.cur && S.cur.n === n));
+  S.stack = [...keep, ...rest].filter(n => !(S.cur && S.cur.n === n));
+  if (S.cur && (!inNiv(S.cur.n) || S.done.includes(S.cur.n))) S.cur = null;
+}
+
+/* ---------- Karteninstanz ---------- */
+let INST = null, INST_KEY = "";
+function inst() {
+  const k = S.cur.n + ":" + S.cur.seed;
+  if (k !== INST_KEY) { INST = CARD[S.cur.n].make(rng(S.cur.seed)); INST_KEY = k; }
+  return INST;
+}
+function newSeed() { return (Math.random() * 2 ** 31) >>> 0; }
+function takeCard(n) {
+  if (n == null) n = S.stack.shift(); else S.stack = S.stack.filter(x => x !== n);
+  S.cur = n == null ? null : { n, seed: newSeed(), stage: null, inp: {}, hints: 0, solSeen: false, tries: 0 };
+  if (S.cur) { S.cur.gg = false; S.cur.stage = "parts"; }
+  save(); render(true);
+}
+
+/* ---------- Rendern ---------- */
+function render(anim) {
+  applyFont();
+  document.body.classList.toggle("focus", !!S.set.focus);
+  document.body.classList.toggle("calm", !!S.set.calm);
+  $("#bNiv").innerHTML = IC.niv + `<span>${S.niv ? NIV[S.niv] : "Niveau wählen"}</span>`;
+  $("#bFocus").innerHTML = IC.focus + `<span>${S.set.focus ? "Fokus-Modus aus" : "Fokus-Modus"}</span>`;
+  $("#bFocus").classList.toggle("on", !!S.set.focus);
+  renderMiles(); renderSide(); renderDaily(); renderStage(anim);
+  if (!S.niv) dlgNiveau(true);
+}
+let lastStars = null;
+function renderMiles() {
+  let h = "", stars = {};
+  for (const l of ["a", "b", "g"]) {
+    const ids = ORDER.filter(n => CARD[n].lvl === l && inNiv(n)), d = ids.filter(n => S.done.includes(n)).length, tot = ids.length;
+    const p = tot ? d / tot : 0, st = tot ? (p >= 1 ? 3 : p >= 2 / 3 ? 2 : p >= 1 / 3 ? 1 : 0) : 0;
+    stars[l] = st;
+    const C = 2 * Math.PI * 17;
+    h += `<div class="mile ${l} ${tot ? "" : "off"}" title="${LV[l][1]}: ${d} von ${tot} Karten abgeschlossen">
+      <div class="ring"><svg viewBox="0 0 42 42"><circle class="tr" cx="21" cy="21" r="17" fill="none" stroke-width="5"/><circle class="pg" cx="21" cy="21" r="17" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p)}" ${p === 0 ? 'stroke-opacity="0"' : ""}/></svg><div class="sym">${LV[l][0]}</div></div>
+      <div class="mt"><span class="cnt">${tot ? d + "/" + tot : "–"}</span><div class="dots">${[1, 2, 3].map(i => `<i class="${st >= i ? "on" : ""}"></i>`).join("")}</div></div></div>`;
+  }
+  $("#miles").innerHTML = h;
+  if (lastStars && S.niv) for (const l in stars) if (stars[l] > lastStars[l])
+    toast(stars[l] === 3 ? `🏆 Alle ${LV[l][1]}-Karten abgeschlossen!` : `★ Meilenstein ${stars[l]} von 3 bei ${LV[l][0]} ${LV[l][1]} erreicht!`);
+  lastStars = stars;
+}
+function chipLv(n, short) { const c = CARD[n]; return `<span class="chip ${LV[c.lvl][2]}">${LV[c.lvl][0]}${short ? "" : " " + LV[c.lvl][1]}</span>`; }
+function stackHTML(withPile) {
+  const st = S.stack, show = st.slice(0, 4), rot = [0, -2.5, 2, -1.2];
+  let pile = show.length ? "" : `<div class="empty">Der Stapel ist leer.</div>`;
+  for (let i = show.length - 1; i >= 0; i--) {
+    const c = CARD[show[i]];
+    pile += `<div class="pc ${i === 0 ? "top" : ""}" style="--lc:${LC[c.lvl]};top:${i * 5}px;transform:rotate(${rot[i]}deg);z-index:${10 - i}" ${i === 0 ? `data-take="${c.n}" title="Diese Karte jetzt nehmen"` : ""}>
+      ${i === 0 ? `<div class="note" style="font-size:.85em">Als Nächstes</div><div class="pt">${esc(c.title)}</div>${chipLv(c.n)} <span class="note">Karte ${c.n}</span>` : ""}</div>`;
+  }
+  const total = st.length + (S.cur ? 1 : 0);
+  const list = st.map(n => `<button class="li" data-take="${n}">${chipLv(n, true)}<span class="nr">${n}</span><span class="tt">${esc(CARD[n].title)}</span>${CARD[n].n2h && S.niv === "N2H" ? ' <span class="chip tag">H</span>' : ""}</button>`).join("");
+  const dn = S.done.filter(inNiv), ak = (S.ask || []).filter(inNiv);
+  const al = ak.map(n => `<button class="li" data-take="${n}" title="Geklärt? Jetzt nochmals lösen">${chipLv(n, true)}<span class="nr">${n}</span><span class="tt">${esc(CARD[n].title)}</span></button>`).join("");
+  const dl = dn.map(n => `<button class="li" data-undo="${n}" title="Zurück in den Stapel legen">${chipLv(n, true)}<span class="nr">${n}</span><span class="tt">${esc(CARD[n].title)}</span></button>`).join("");
+  if (!withPile) return `<div class="sgrid"><div><h3>Im Stapel (${st.length})</h3><div class="list">${list || '<div class="note">leer</div>'}</div></div>
+    ${ak.length ? `<div><h3>✋ Fragen an Lehrperson (${ak.length})</h3><p class="note" style="margin:0 0 4px">Geklärt? Antippen und nochmals lösen.</p><div class="list">${al}</div></div>` : ""}
+    <div><h3>Abgeschlossen (${dn.length})</h3><p class="note" style="margin:0 0 4px">Antippen legt die Karte zurück in den Stapel.</p><div class="list">${dl || '<div class="note">noch keine</div>'}</div></div></div>`;
+  return `<div class="panel"><h3>Stapel</h3><div class="cnt-big">${total} Karte${total === 1 ? "" : "n"} offen</div>
+    <div class="pile" style="height:${show.length ? 122 + show.length * 5 : 40}px">${pile}</div>
+    ${st.length ? `<details><summary>Alle Karten im Stapel</summary><div class="list">${list}</div></details>` : ""}</div>
+    <div class="panel"><h3>Abgeschlossen</h3><div class="cnt-big">${dn.length} Karte${dn.length === 1 ? "" : "n"}</div>
+    ${dn.length ? `<details style="margin-top:6px"><summary>Ansehen / zurücklegen</summary><div class="list">${dl}</div></details>` : ""}</div>
+    ${ak.length ? `<div class="panel askp"><h3>✋ Fragen an Lehrperson</h3><div class="cnt-big">Karte ${ak.join(", ")}</div><p class="note" style="margin:4px 0 0">Geklärt? Antippen und nochmals lösen.</p><div class="list">${al}</div></div>` : ""}
+    ${storageOK ? "" : `<p class="err">Dieser Browser speichert hier nichts. Sichere deinen Stand mit dem Schnappschuss.</p>`}`;
+}
+function renderSide() {
+  $("#side").innerHTML = stackHTML(true);
+  const total = S.stack.length + (S.cur ? 1 : 0);
+  $("#bStack").classList.toggle("hasask", !!(S.ask || []).length);
+  $("#bStack").innerHTML = IC.stack + `<span>Stapel</span><span class="badge">${total}</span>`;
+}
+function dlgStack() {
+  const ov = openDlg(`<div class="dh"><h2>Stapel</h2><button class="btn icon" data-x aria-label="Schliessen">✕</button></div>${stackHTML(false)}`);
+  ov.addEventListener("click", e => { if (e.target.closest("[data-take],[data-undo]")) setTimeout(() => ov.close(), 0); });
+}
+function unitSel(kind, key, val) {
+  return `<select class="in" data-k="${key}"><option value="">Einheit</option>${UNITS[kind].map(([u]) => `<option ${val === u ? "selected" : ""}>${u}</option>`).join("")}</select>`;
+}
+function partHTML(p, i, inp) {
+  const k = "p" + i, v = x => esc(inp[x] ?? "");
+  let h = `<div class="part" data-part="${i}"><div class="pl">${p.label}</div>${rndNote(p)}`;
+  if (p.type === "mc") {
+    h += `<div class="opts ${p.options.length === 2 && p.options.every(o => o.length < 12) ? "yn" : ""}">${p.options.map((o, j) => `<label class="opt" data-opt="${j}"><input type="radio" name="${k}" value="${j}" data-k="${k}" ${String(inp[k]) === String(j) ? "checked" : ""}><span>${o}</span></label>`).join("")}</div>`;
+  } else if (p.type === "hms") {
+    h += `<div class="inrow"><input class="in sm" inputmode="numeric" data-k="${k}h" value="${v(k + "h")}"> h <input class="in sm" inputmode="numeric" data-k="${k}m" value="${v(k + "m")}"> min ${p.noSec ? "" : `<input class="in sm" inputmode="numeric" data-k="${k}s" value="${v(k + "s")}"> s`}<span class="mark" data-mark="${i}"></span></div>`;
+  } else if (p.type === "clock") {
+    h += `<div class="inrow"><input class="in sm" inputmode="numeric" data-k="${k}h" value="${v(k + "h")}"> : <input class="in sm" inputmode="numeric" data-k="${k}m" value="${v(k + "m")}"> Uhr<span class="mark" data-mark="${i}"></span></div>`;
+  } else if (p.type === "plot") {
+    h += `<div class="plot" data-plot="${k}" data-i="${i}">${plotSVG(p, plotGet(p, inp, k))}<div class="plotleg">${p.who.map((w, j) => `<span><i style="background:${PLC[j]}"></i>${w}</span>`).join("")}<span class="mark" data-mark="${i}"></span><button class="btn sm plotbig" data-plotbig="${i}">⤢ Gross zeichnen</button></div></div>`;
+  } else if (p.type === "tri") {
+    h += `<div class="tri" data-tri="${k}" data-i="${i}">${triSVG(p, parseNum(inp[k]) || 0)}<div class="inrow tric"><button class="btn icon sm" data-tstep="-1" data-k2="${k}" aria-label="tiefer">−</button><span class="tv" data-tv="${k}">${inp[k] ? f(parseNum(inp[k])) : "0"} cm</span><button class="btn icon sm" data-tstep="1" data-k2="${k}" aria-label="höher">+</button><span class="mark" data-mark="${i}"></span></div></div>`;
+  } else if (p.type === "frac") {
+    h += `<div class="inrow"><input class="in" data-k="${k}" placeholder="z. B. 3/50" value="${v(k)}"><span class="mark" data-mark="${i}"></span></div>`;
+  } else {
+    h += `<div class="inrow"><input class="in" inputmode="decimal" data-k="${k}" value="${v(k)}"> ${p.unit}<span class="mark" data-mark="${i}"></span></div>`;
+  }
+  return h + `<div class="pfb hidden" data-pfb="${i}"></div></div>`;
+}
+function triSVG(p, h) {
+  const ymax = p.ymax, sc = Math.min(15, 110 / ymax), W = p.b * sc + 26, H = ymax * sc + 22, x0 = 10, y0 = H - 12, X1 = x0 + p.b * sc;
+  let g = "";
+  for (let y = 0; y <= ymax + 1e-9; y += 0.5) g += `<line x1="${x0}" y1="${y0 - y * sc}" x2="${X1 + 8}" y2="${y0 - y * sc}" stroke="${y % 1 ? "#F1F3F7" : "#E2E6EE"}"/>`;
+  for (let x = 0; x <= p.b + 1e-9; x += 0.5) g += `<line x1="${x0 + x * sc}" y1="${y0}" x2="${x0 + x * sc}" y2="${y0 - ymax * sc}" stroke="${x % 1 ? "#F1F3F7" : "#E2E6EE"}"/>`;
+  const ty = y0 - h * sc;
+  if (h > 0) g += `<polygon points="${x0},${y0} ${X1},${y0} ${X1},${ty}" fill="rgba(62,99,221,.14)" stroke="#3E63DD" stroke-width="2.4" stroke-linejoin="round"/>`;
+  g += `<line x1="${x0}" y1="${y0}" x2="${X1}" y2="${y0}" stroke="#121826" stroke-width="3" stroke-linecap="round"/>`;
+  g += `<circle cx="${X1}" cy="${ty}" r="11" fill="#3E63DD" fill-opacity=".18"/><circle cx="${X1}" cy="${ty}" r="6" fill="#3E63DD" stroke="#fff" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" data-sc="${sc}" data-y0="${y0}" data-ymax="${ymax}" style="touch-action:none">${g}</svg>`;
+}
+function setTri(k, h, i) {
+  const p = inst().parts[i]; h = Math.max(0, Math.min(p.ymax, Math.round(h * 10) / 10));
+  S.cur.inp[k] = String(h);
+  const box = document.querySelector(`[data-tri="${k}"]`); if (!box) return;
+  box.querySelector("svg").outerHTML = triSVG(p, h);
+  box.querySelector(`[data-tv="${k}"]`).textContent = f(h) + " cm";
+  box.classList.remove("right", "wrong"); const mk = box.querySelector(".mark"); if (mk) mk.textContent = "";
+  if (S.cur.fbk) { delete S.cur.fbk[i]; setPfb(i, ""); }
+}
+const PLC = ["#3E63DD", "#E5484D"];
+function plotGet(p, inp, k) {
+  const g = j => {
+    const def = [[p.smax * 0.4, 1, p.smax * 0.4], [p.smax * 0.6, 2, p.smax * 0.6]][j], v = inp[k + "ab"[j]], v0 = inp[k + "ab"[j] + "0"];
+    const s0 = v0 != null && v0 !== "" ? +v0 : def[0];
+    if (!v) return [s0, def[1], def[2]];
+    const [t, s] = v.split(",").map(Number); return [s0, t, s];
+  };
+  return [g(0), g(1)];
+}
+function plotGeom(p) { const x0 = 44, x1 = 316, y0 = 16, y1 = 196; return { x0, x1, y0, y1, X: t => x0 + (x1 - x0) * t / p.tmax, Y: s => y1 - (y1 - y0) * s / p.smax }; }
+let plotSel = { j: 0, start: true };
+function plotSVG(p, H) {
+  const G = plotGeom(p), { X, Y } = G; let g = "";
+  for (let t = 0; t <= p.tmax + 1e-9; t += 0.25) { const maj = Math.abs(t * 2 - Math.round(t * 2)) < 1e-9; g += `<line x1="${X(t)}" y1="${G.y0}" x2="${X(t)}" y2="${G.y1}" stroke="${maj ? "#DDE2EA" : "#F0F2F6"}"/>`; if (Math.abs(t - Math.round(t)) < 1e-9 || (maj && p.tmax <= 4)) g += `<text x="${X(t)}" y="${G.y1 + 14}" font-size="9.5" text-anchor="middle" fill="#5A606B">${clock(p.st + t * 60)}</text>`; }
+  for (let s = 0; s <= p.smax + 1e-9; s += p.sg) { const maj = Math.abs(s / p.sl - Math.round(s / p.sl)) < 1e-9; g += `<line x1="${G.x0}" y1="${Y(s)}" x2="${G.x1}" y2="${Y(s)}" stroke="${maj ? "#DDE2EA" : "#F0F2F6"}"/>`; if (maj) g += `<text x="${G.x0 - 5}" y="${Y(s) + 3.5}" font-size="10" text-anchor="end" fill="#5A606B">${s}</text>`; }
+  g += `<line x1="${G.x0}" y1="${G.y1}" x2="${G.x1 + 6}" y2="${G.y1}" stroke="#5A606B"/><line x1="${G.x0}" y1="${G.y1}" x2="${G.x0}" y2="${G.y0 - 8}" stroke="#5A606B"/><text x="${G.x0 - 4}" y="${G.y0 - 8}" font-size="10" fill="#5A606B" text-anchor="start" dx="10">km ab ${p.who[0]}s Zuhause</text><text x="${G.x1}" y="${G.y1 + 28}" font-size="10" fill="#5A606B" text-anchor="end">Uhrzeit</text>`;
+  const dot = (x, y, c, r) => `<circle cx="${x}" cy="${y}" r="${r + 7}" fill="${c}" fill-opacity=".15"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+  H.forEach(([s0, t, s], j) => {
+    const m = (s - s0) / t; let te = p.tmax, se = s0 + m * te;
+    if (se > p.smax) { te = (p.smax - s0) / m; se = p.smax; } if (se < 0) { te = -s0 / m; se = 0; }
+    g += `<line x1="${X(0)}" y1="${Y(s0)}" x2="${X(te)}" y2="${Y(se)}" stroke="${PLC[j]}" stroke-width="2.6" stroke-linecap="round"/>`;
+  });
+  H.forEach(([s0, t, s], j) => {
+    const right = t > p.tmax * 0.7;
+    const sel = (st) => plotSel.j === j && plotSel.start === st ? `<circle cx="${X(st ? 0 : t)}" cy="${Y(st ? s0 : s)}" r="11" fill="none" stroke="${PLC[j]}" stroke-width="2" stroke-dasharray="3 2"/>` : "";
+    g += sel(true) + sel(false);
+    g += dot(X(0), Y(s0), PLC[j], 5.5) + `<text x="${X(0) + 9}" y="${Y(s0) + (j ? 14 : -8)}" font-size="10" font-weight="700" fill="${PLC[j]}">${f(s0)} km</text>`;
+    g += dot(X(t), Y(s), PLC[j], 6) + `<text x="${X(t) + (right ? -10 : 10)}" y="${Y(s) + (j ? 16 : -10)}" font-size="10" font-weight="700" fill="${PLC[j]}" text-anchor="${right ? "end" : "start"}">${clock(p.st + t * 60)} | ${f(s)} km</text>`;
+  });
+  return `<svg viewBox="0 0 330 228" style="touch-action:none">${g}</svg>`;
+}
+let plotDrag = null;
+function plotXY(e, svg) { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * 330 / r.width, (e.clientY - r.top) * 228 / r.height]; }
+function plotSet(k, i, j, start, t, s) {
+  const p = inst().parts[i], H = plotGet(p, S.cur.inp, k), key = k + "ab"[j];
+  s = Math.max(0, Math.min(p.smax, Math.round(s * 2) / 2));
+  if (start) { S.cur.inp[key + "0"] = String(s); if (!S.cur.inp[key]) S.cur.inp[key] = H[j][1] + "," + H[j][2]; }
+  else { t = Math.max(0.25, Math.min(p.tmax, Math.round(t * 4) / 4)); S.cur.inp[key] = t + "," + s; if (S.cur.inp[key + "0"] == null) S.cur.inp[key + "0"] = String(H[j][0]); }
+  plotRefresh(k, i);
+}
+function plotRefresh(k, i) {
+  const p = inst().parts[i], H = plotGet(p, S.cur.inp, k);
+  document.querySelectorAll(`.plot[data-plot="${k}"]`).forEach(box => { box.querySelector("svg").outerHTML = plotSVG(p, H); box.classList.remove("right", "wrong"); const mk = box.querySelector(".mark"); if (mk) { mk.textContent = ""; mk.className = "mark"; } });
+  document.querySelectorAll(`[data-psel]`).forEach(b => b.classList.toggle("sel", b.dataset.psel === plotSel.j + (plotSel.start ? "s" : "e")));
+  if (S.cur.fbk) { delete S.cur.fbk[i]; setPfb(i, ""); }
+}
+function plotMove(e) {
+  const { box, k, i, j, start } = plotDrag, p = inst().parts[i], svg = box.querySelector("svg"), G = plotGeom(p), [x, y] = plotXY(e, svg);
+  plotSet(k, i, j, start, (x - G.x0) / (G.x1 - G.x0) * p.tmax, (G.y1 - y) / (G.y1 - G.y0) * p.smax);
+}
+document.addEventListener("pointerdown", e => {
+  const box = e.target.closest && e.target.closest(".plot"); if (!box || !S.cur || S.cur.stage === "solved" || e.target.closest("button")) return;
+  const k = box.dataset.plot, i = +box.dataset.i, p = inst().parts[i], svg = box.querySelector("svg"); if (!svg || !svg.contains(e.target) && e.target !== svg) return;
+  const G = plotGeom(p), [x, y] = plotXY(e, svg), r = svg.getBoundingClientRect(), px = 330 / r.width;
+  const H = plotGet(p, S.cur.inp, k), c = [];
+  H.forEach(([s0, t, s], j) => { c.push([Math.hypot(G.X(0) - x, G.Y(s0) - y), j, true]); c.push([Math.hypot(G.X(t) - x, G.Y(s) - y), j, false]); });
+  c.sort((a, b) => a[0] - b[0]);
+  e.preventDefault();
+  if (c[0][0] <= 26 * px) { plotSel = { j: c[0][1], start: c[0][2] }; plotDrag = { box, k, i, j: c[0][1], start: c[0][2] }; plotRefresh(k, i); }
+  else { plotDrag = { box, k, i, j: plotSel.j, start: plotSel.start }; plotMove(e); }
+});
+document.addEventListener("pointermove", e => { if (plotDrag) { e.preventDefault(); plotMove(e); } }, { passive: false });
+document.addEventListener("pointerup", () => { if (plotDrag) { plotDrag = null; save(); } });
+function plotErr(p, inp, k) {
+  const H = plotGet(p, inp, k), out = [];
+  [0, 1].forEach(j => {
+    const [s0, t, s] = H[j], want0 = j ? p.d : 0, vv = j ? -p.v2 : p.v1, v = (s - s0) / t, who = p.who[j];
+    if (!inp[k + "ab"[j]] && inp[k + "ab"[j] + "0"] == null) out.push(`Zieh die Punkte von ${who}.`);
+    else if (Math.abs(s0 - want0) > 0.6) out.push(`${who}: Wo ist ${who} um ${clock(p.st)}? Setze den Startpunkt auf der km-Achse richtig.`);
+    else if (Math.abs(v - vv) > 0.6) out.push(v * vv < 0 ? `${who}: falsche Richtung – ${j ? `${who} fährt auf ${p.who[0]} zu, die Linie geht nach unten` : "die Linie muss nach oben gehen"}.` : `${who}: Wo ist ${who} nach 1 h?`);
+  });
+  return out;
+}
+let triDrag = null;
+document.addEventListener("pointerdown", e => {
+  const box = e.target.closest && e.target.closest(".tri"); if (!box || !S.cur || S.cur.stage === "solved" || e.target.closest("button")) return;
+  const svg = box.querySelector("svg"); triDrag = { k: box.dataset.tri, i: +box.dataset.i, box };
+  e.preventDefault(); moveTri(e);
+});
+document.addEventListener("pointermove", e => { if (triDrag) { e.preventDefault(); moveTri(e); } }, { passive: false });
+document.addEventListener("pointerup", () => { if (triDrag) { triDrag = null; save(); } });
+function moveTri(e) {
+  const svg = triDrag.box.querySelector("svg"), r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+  const y = (e.clientY - r.top) * vb.height / r.height, sc = +svg.dataset.sc, y0 = +svg.dataset.y0;
+  setTri(triDrag.k, (y0 - y) / sc, triDrag.i);
+}
+function ggHTML(gg, inp, locked) {
+  const rows = gg.vars.map((g, i) => locked
+    ? `<span class="v"><b>${g.sym}</b> = ${g.val == null ? "?" : esc(inp["g" + i] || "") + " " + esc(inp["gu" + i] || "")}</span>`
+    : `<div class="row"><span class="sym">${g.sym} =</span><input class="in" data-k="g${i}" placeholder="Zahl oder ?" value="${esc(inp["g" + i] ?? "")}">${unitSel(g.kind, "gu" + i, inp["gu" + i])}<span class="mark" data-gmark="${i}"></span></div>`).join("");
+  if (locked) return `<div class="gglock"><span class="note">Gegeben / gesucht ✓</span>${rows}</div>`;
+  return `<div class="box gg"><h4>Schritt 1: Gegeben / gesucht ${gg.note ? "· " + gg.note : ""}</h4>
+    <p class="note" style="margin:0 0 6px">Schreib die gegebenen Werte mit Einheit auf. Bei der gesuchten Grösse schreibst du ein ?</p>${rows}</div>`;
+}
+
+function renderStage(anim) {
+  const el = $("#stage");
+  if (!S.niv) { el.innerHTML = ""; return; }
+  if (!S.cur) {
+    if (S.stack.length) { takeCard(); return; }
+    const ask = (S.ask || []).filter(n => inNiv(n));
+    el.innerHTML = ask.length ? `<div class="card finish"><div class="trophy">✋</div><h2>Fast geschafft!</h2>
+      <p>Alle anderen Karten sind abgeschlossen. ${ask.length === 1 ? "Diese Karte wartet" : "Diese Karten warten"} noch bei «Fragen an Lehrperson». Wenn du deine Frage geklärt hast, probiere ${ask.length === 1 ? "sie" : "sie"} nochmals.</p>
+      <div class="askfin">${ask.map(n => `<button class="btn" data-take="${n}"><b>Karte ${n}</b><small>${esc(CARD[n].title)}</small><span>Nochmals probieren</span></button>`).join("")}</div>
+      <div class="actions" style="justify-content:center">${ask.length > 1 ? `<button class="btn pri big" data-act="askall">Alle nochmals probieren</button>` : ""}<button class="btn big" data-act="code">${IC.cam}<span>Schnappschuss</span></button></div></div>`
+      : `<div class="card finish"><div class="trophy">🏆</div><h2>Alle Karten abgeschlossen!</h2>
+      <p>Du hast alle Lernkärtchen auf ${NIV[S.niv]} geschafft. Mach einen Schnappschuss von deinem Stand.</p>
+      <div class="actions" style="justify-content:center"><button class="btn pri big" data-act="code">${IC.cam}<span>Schnappschuss</span></button></div></div>`;
+    return;
+  }
+  const c = CARD[S.cur.n], I = inst(), cu = S.cur, lv = LV[c.lvl];
+  const topic = CFG.topics[c.topic] || c.topic;
+  const tag = c.n2h && S.niv === "N2H" ? `<span class="chip tag">N2: Horizont</span>` : "";
+  const hl = ["Kleiner Tipp", "Mehr Hilfe", "Erster Schritt"];
+  const showSol = (cu.solSeen && cu.stage !== "solved") || (cu.stage === "solved" && cu.showSol);
+  let L = `<div class="hdr"><span class="chip topic">${topic}</span><span class="chip ${lv[2]}">${lv[0]} ${lv[1]}</span>${tag}<span class="knr" title="Nummer wie auf dem Papier-Kärtchen">Karte ${c.n}</span></div>
+    <h2>${esc(c.title)}</h2><div class="lz">${esc(c.lz)}</div><div class="task">${I.text}</div>${I.pic ? `<figure class="pic">${I.pic}</figure>` : ""}`;
+  if (cu.stage !== "gg") I.parts.forEach((p, i) => { if (p.type === "plot") L += `<div class="box plotbox">${partHTML(p, i, cu.inp)}</div>`; });
+  if (cu.stage === "solved") L += "@@SUCCESS@@";
+  if (cu.hints && cu.stage !== "solved") L += `<div class="hints">${I.hints.slice(0, cu.hints).map((t, i) => `<div class="hint"><b>${IC.bulb}${hl[i]}</b><div>${t}</div></div>`).join("")}</div>`;
+  if (showSol) L += `<div class="solbox" id="solbox"><div class="solh">${IC.book}<span>Musterlösung</span></div><div class="solc">${I.sol}</div>${cu.stage !== "solved" ? `<p class="note" style="margin:8px 0 0">Vergleiche mit deiner Rechnung und trag die richtigen Antworten ein.</p>` : ""}</div>`;
+  let Rt = "";
+  if (cu.stage === "gg") Rt += ggHTML(I.gg, cu.inp, false);
+  else {
+    if (cu.gg) Rt += ggHTML(I.gg, cu.inp, true);
+    { const tp = I.parts.filter(p => p.type === "tri").length; Rt += `<div class="box"><h4>${cu.gg ? "Schritt 2 · Rechnen" : "Deine Antworten"}</h4>${tp ? `<div class="trirow">${I.parts.map((p, i) => p.type === "tri" ? partHTML(p, i, cu.inp) : "").join("")}</div>` : ""}${I.parts.map((p, i) => p.type === "tri" || p.type === "plot" ? "" : partHTML(p, i, cu.inp)).join("")}</div>`; }
+  }
+  Rt += `<div class="fb" id="fb"></div>`;
+  let A;
+  if (cu.stage === "solved") {
+    A = `<div class="success ${anim === "pop" ? "pop" : ""}">
+      <div class="sh"><span class="ck">✓</span><div><b>Richtig gelöst!</b><div class="note">${cu.hints ? `Mit ${cu.hints} Tipp${cu.hints > 1 ? "s" : ""}.` : "Ganz ohne Tipp – stark!"}</div></div>
+      <button class="btn sm solbtn ${cu.showSol ? "on" : ""}" data-act="togsol">${IC.book}<span>Musterlösung</span></button></div>
+      <div class="merke"><b>Merke</b> ${I.merke}</div>
+      <div class="choice">
+        <button class="btn again" data-act="again">${IC.again}<span><b>Nochmals in den Stapel</b><small>Kommt später mit neuen Zahlen wieder.</small></span></button>
+        <button class="btn ok" data-act="close" ${cu.solSeen ? "disabled" : ""}>${IC.done}<span><b>Abgeschlossen</b><small>${cu.solSeen ? "Lösung angesehen – löse sie nochmals selbst." : "Zählt für deinen Meilenstein."}</small></span></button>
+      </div></div>`;
+  } else {
+    A = `<div class="actions"><button class="btn pri" data-act="check">${cu.stage === "gg" ? "Weiter" : "Prüfen"}</button>
+      ${cu.hints < 3 ? `<button class="btn" data-act="hint">${IC.bulb}<span>Tipp ${cu.hints + 1}/3</span></button>` : ""}
+      ${cu.hints >= 3 && !cu.solSeen ? `<button class="btn" data-act="sol">${IC.book}<span>Lösung ansehen</span></button>` : ""}
+      <span class="sp"></span><button class="link" data-act="ask" title="Lehrperson fragen: Karte in den Fragen-Stapel legen">✋<span>Lehrperson</span></button><button class="link" data-act="skip" title="Zurück in den Stapel">${IC.later}<span>Später</span></button></div>`;
+  }
+  if (cu.stage === "solved") { L = L.replace("@@SUCCESS@@", A); A = ""; }
+  el.innerHTML = `<article class="card ${anim === true ? "enter" : ""}" style="--lc:${LC[c.lvl]}"><div class="cgrid">
+    <section class="cl" id="cl">${L}</section><section class="cr"><div class="crs" id="crs">${Rt}</div>${A ? `<div class="cra">${A}</div>` : ""}</section></div></article>`;
+  if (cu.stage === "solved" && anim === "pop") { const sc = el.querySelector(".success"); if (sc) sc.scrollIntoView({ block: "nearest" }); }
+  if (cu.stage === "solved") markAll(true);
+  else if (cu.stage === "parts" && cu.fbk) for (const i in cu.fbk) { setMark(+i, cu.fbk[i][0], cu.fbk[i][2]); setPfb(+i, cu.fbk[i][1], cu.fbk[i][2]); }
+  if (anim === "hint") { const hs = el.querySelectorAll(".hint"); if (hs.length) hs[hs.length - 1].scrollIntoView({ block: "nearest", behavior: S.set.calm ? "auto" : "smooth" }); }
+  if (anim === "sol") { const sb = $("#solbox"); if (sb) sb.scrollIntoView({ block: "nearest", behavior: S.set.calm ? "auto" : "smooth" }); }
+}
+/* ---------- Prüfen ---------- */
+const isNice = v => Math.abs(v * 1000 - Math.round(v * 1000)) < 1e-6;
+function needDp(p) {
+  if (p.dp != null) return p.dp;
+  const l = String(p.label), m = l.match(/\((\d) Dezimalen?\)/);
+  if (m) return +m[1];
+  if (/ganze/.test(l)) return 0;
+  return isNice(p.ans) ? null : 1;
+}
+function decs(raw) { const m = String(raw).replace(/[\s'’  ]/g, "").replace(",", ".").match(/\.(\d+)/); return m ? m[1].length : 0; }
+const rnd = (v, d) => Math.round(v * 10 ** d + 1e-9 * Math.sign(v)) / 10 ** d;
+function roundOK(p, raw, x) {
+  if (Math.abs(x - p.ans) < 1e-9) return true;
+  const need = needDp(p); if (need == null) return false;
+  if (Math.abs(x - rnd(p.ans, need)) < 1e-9) return true;
+  const d = decs(raw);
+  if (d < need) return false;
+  if (Math.abs(x - rnd(p.ans, d)) < 1e-9) return true;
+  return d >= need + 2 && Math.abs(x - p.ans) < 10 ** -d;
+}
+function accTol(p) { const need = needDp(p); return Math.max(p.tol || 0, Math.abs(p.ans) * 0.002, need != null ? 0.5 * 10 ** -need : 0); }
+function nearOK(p, raw, x) { return Math.abs(x - p.ans) <= accTol(p) + 1e-9 || Math.abs(x - rnd(p.ans, decs(raw))) < 1e-9 || Math.abs(x - p.ans) < 10 ** -decs(raw); }
+function roundWarn(p, i, inp) {
+  if (p.type !== "num" || p.read) return "";
+  const raw = inp["p" + i], x = parseNum(raw); if (isNaN(x) || roundOK(p, raw, x) || !nearOK(p, raw, x)) return "";
+  const need = needDp(p);
+  if (need == null) return "Fast genau. Rechne mit den genauen Zahlen, nicht mit gerundeten Zwischenresultaten.";
+  const w = need === 0 ? "auf ganze Zahlen" : need === 1 ? "auf 1 Dezimale" : `auf ${need} Dezimalen`;
+  return decs(raw) < need ? `Stimmt fast. Runde ${w}.` : `Stimmt fast. Runde ${w}: Ist die nächste Ziffer 5 oder grösser, rundest du auf.`;
+}
+function rndNote(p) {
+  if (p.type !== "num") return "";
+  const need = needDp(p); if (need == null || /Dezimale|ganze/.test(p.label)) return "";
+  return `<div class="rnd">Runde auf ${need === 0 ? "ganze Zahlen" : need === 1 ? "1 Dezimale" : need + " Dezimalen"}.</div>`;
+}
+function checkPart(p, i, inp) {
+  const k = "p" + i;
+  if (p.type === "mc") return inp[k] != null && +inp[k] === p.correct;
+  if (p.type === "hms" || p.type === "clock") {
+    const hh = parseNum(inp[k + "h"] || "0"), mm = parseNum(inp[k + "m"] || "0"), ss = p.noSec || p.type === "clock" ? 0 : parseNum(inp[k + "s"] || "0");
+    if (!(inp[k + "h"] || inp[k + "m"]) || [hh, mm, ss].some(isNaN)) return false;
+    if (p.type === "clock") return Math.abs(hh * 60 + mm - p.ans) <= p.tol;
+    return Math.abs(hh * 3600 + mm * 60 + ss - p.ans) <= p.tol;
+  }
+  if (p.type === "plot") return plotErr(p, inp, k).length === 0;
+  if (p.type === "frac") {
+    const m = String(inp[k] || "").replace(/\s/g, "").replace(/,/g, ".").match(/^(\d+\.?\d*)\/(\d+\.?\d*)$/);
+    return !!m && +m[2] !== 0 && Math.abs(m[1] / m[2] - p.ans) < 1e-9;
+  }
+  const x = parseNum(inp[k]);
+  if (isNaN(x) || (p.type === "tri" && !inp[k])) return false;
+  if (p.type === "num" && !p.read) return roundOK(p, inp[k], x) || nearOK(p, inp[k], x);
+  const tol = p.tol ?? Math.max(1e-9, Math.abs(p.ans) * 0.001);
+  return Math.abs(x - p.ans) <= tol + 1e-9;
+}
+function setMark(i, ok, warn) {
+  const part = document.querySelector(`[data-part="${i}"]`); if (!part) return;
+  part.querySelectorAll("input.in, .tri, .plot").forEach(e => { e.classList.toggle("right", ok && !warn); e.classList.toggle("warn", !!(ok && warn)); e.classList.toggle("wrong", !ok); });
+  part.querySelectorAll(".opt").forEach(o => { o.classList.remove("right", "wrong"); if (o.querySelector("input").checked) o.classList.add(ok ? "right" : "wrong"); });
+  const m = part.querySelector(".mark"); if (m) { m.textContent = ok ? (warn ? "≈" : "✓") : "✗"; m.className = "mark " + (ok ? (warn ? "y" : "r") : "w"); }
+}
+function markAll() { const I = inst(); I.parts.forEach((p, i) => setMark(i, checkPart(p, i, S.cur.inp), !!roundWarn(p, i, S.cur.inp))); document.querySelectorAll("#stage input, #stage select, #stage [data-tstep]").forEach(e => e.disabled = true); }
+function checkGG() {
+  const I = inst(), inp = S.cur.inp; let all = true;
+  I.gg.vars.forEach((g, i) => {
+    const raw = String(inp["g" + i] || "").trim(), u = inp["gu" + i];
+    let ok;
+    if (g.val == null) ok = raw === "?" || /^gesucht$/i.test(raw);
+    else { const x = parseNum(raw), fct = (UNITS[g.kind].find(z => z[0] === u) || [])[1]; ok = !isNaN(x) && !!fct && Math.abs(x * fct - g.val) <= Math.abs(g.val) * 0.002 + 1e-9; }
+    all = all && ok;
+    const inEl = document.querySelector(`[data-k="g${i}"]`), sEl = document.querySelector(`[data-k="gu${i}"]`), m = document.querySelector(`[data-gmark="${i}"]`);
+    [inEl, sEl].forEach(e => { if (e) { e.classList.toggle("right", ok); e.classList.toggle("wrong", !ok); } });
+    if (m) { m.textContent = ok ? "✓" : "✗"; m.className = "mark " + (ok ? "r" : "w"); }
+  });
+  if (all) { S.cur.stage = "parts"; save(); render(); }
+  else { S.cur.tries++; save(); fb("Noch nicht ganz. Prüfe die rot markierten Felder: Stimmt die Zahl? Passt die Einheit? Hast du beim Gesuchten ein ? geschrieben?", "w"); }
+}
+function diagnose(p, i, inp) {
+  const k = "p" + i;
+  if (p.type === "mc") return inp[k] == null ? "Wähle eine Antwort." : "";
+  if (p.type === "plot") return plotErr(p, inp, k).join(" ");
+  const near = (x, v, tol) => Math.abs(x - v) <= (tol ?? Math.max(1e-9, Math.abs(v) * 0.003)) + 1e-9;
+  if (p.type === "hms" || p.type === "clock") {
+    if (!(inp[k + "h"] || inp[k + "m"])) return "Noch leer.";
+    const hh = parseNum(inp[k + "h"] || "0"), mm = parseNum(inp[k + "m"] || "0"), ss = p.noSec || p.type === "clock" ? 0 : parseNum(inp[k + "s"] || "0");
+    if ([hh, mm, ss].some(isNaN)) return "Gib nur Zahlen ein.";
+    if (mm >= 60 || ss >= 60) return "Minuten und Sekunden gehen nur bis 59.";
+    const x = p.type === "clock" ? hh * 60 + mm : hh * 3600 + mm * 60 + ss;
+    for (const e of p.err || []) if (near(x, e[0], e[2] ?? (p.type === "clock" ? 0 : 60))) return e[1];
+    if (p.type === "clock" && Math.abs(x - p.ans) <= 10) return "Knapp daneben – rechne die Zeit nochmals genau.";
+    if (p.type === "hms" && Math.abs(x - p.ans) <= 300) return "Knapp daneben – rechne genauer.";
+    return "";
+  }
+  if (p.type === "frac") {
+    const raw = String(inp[k] || "").replace(/\s/g, "").replace(/,/g, ".");
+    if (!raw) return "Noch leer.";
+    const m = raw.match(/^(\d+\.?\d*)\/(\d+\.?\d*)$/);
+    if (!m) return "Schreibe den Bruch mit Schrägstrich, z. B. 3/50.";
+    const x = m[1] / m[2];
+    for (const e of p.errFrac || []) if (near(x, e[0])) return e[1];
+    return "";
+  }
+  const raw = String(inp[k] ?? "").trim();
+  if (!raw || (p.type === "tri" && +raw === 0)) return p.type === "tri" ? "Zieh die Ecke nach oben." : "Noch leer.";
+  const x = parseNum(raw);
+  if (isNaN(x)) return "Gib eine Zahl ein (Komma oder Punkt sind beide ok).";
+  for (const e of p.err || []) if (near(x, e[0], e[2])) return e[1];
+  if (p.type === "num" && !p.read) {
+    const need = needDp(p), d = decs(raw), w = need === 0 ? "auf ganze Zahlen" : need === 1 ? "auf 1 Dezimale" : `auf ${need} Dezimalen`;
+    if (need != null && Math.abs(x - p.ans) < 10 ** -Math.min(d, need) * 1.0001) {
+      if (d < need) return `Fast! Runde ${w}.`;
+      return `Fast! Prüfe das Runden: Ist die nächste Ziffer 5 oder grösser, rundest du auf.`;
+    }
+  }
+  if (p.ans !== 0) {
+    for (const fct of [10, 100, 1000, 0.1, 0.01, 0.001]) if (near(x, p.ans * fct)) return "Die Ziffern stimmen – prüfe die Kommastelle oder die Einheit.";
+    if (Math.abs(x - p.ans) / Math.abs(p.ans) < 0.03) return "Knapp daneben – rechne genauer oder prüfe das Runden.";
+  }
+  return "";
+}
+function setPfb(i, msg, warn) { const e = document.querySelector(`[data-pfb="${i}"]`); if (e) { e.textContent = msg; e.classList.toggle("hidden", !msg); e.classList.toggle("warn", !!warn); } }
+function check() {
+  if (S.cur.stage === "gg") return checkGG();
+  const I = inst(); let ok = 0, tips = 0;
+  S.cur.fbk = {};
+  I.parts.forEach((p, i) => { const r = checkPart(p, i, S.cur.inp), w = r ? roundWarn(p, i, S.cur.inp) : ""; setMark(i, r, !!w); const m = r ? w : diagnose(p, i, S.cur.inp); setPfb(i, m, !!w); S.cur.fbk[i] = [r, m, !!w]; if (r) ok++; else if (m && m !== "Noch leer.") tips++; });
+  if (ok === I.parts.length) {
+    S.cur.stage = "solved"; S.cur.showSol = false;
+    const st = S.stats[S.cur.n] = S.stats[S.cur.n] || { solved: 0, hints: 0 };
+    st.solved++; st.hints += S.cur.hints;
+    save(); render("pop");
+  } else {
+    S.cur.tries++; save();
+    fb(`${ok} von ${I.parts.length} richtig. ${tips ? "Lies die Hinweise bei den Feldern." : S.cur.hints < 3 && S.cur.tries >= 2 ? "Hol dir doch einen Tipp." : "Schau dir die rot markierten Antworten nochmals an."}`, "w");
+    const firstWrong = document.querySelector("#crs .in.wrong, #crs .opt.wrong, #crs .pfb:not(.hidden)"); if (firstWrong) firstWrong.scrollIntoView({ block: "nearest" });
+  }
+}
+function fb(t, c) { const e = $("#fb"); if (e) { e.textContent = t; e.className = "fb " + c; } }
+function finishCard(closed) {
+  const n = S.cur.n;
+  if (closed) { if (!S.done.includes(n)) S.done.push(n); } else S.stack.push(n);
+  dailyLog(n, closed);
+  S.cur = null; save();
+  takeCard(); maybePause();
+}
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener("click", e => {
+  const bb = e.target.closest("[data-plotbig]");
+  if (bb && S.cur && S.cur.stage !== "solved") { plotBig(+bb.dataset.plotbig); return; }
+  const ps = e.target.closest("[data-psel]");
+  if (ps && S.cur) { const v = ps.dataset.psel; plotSel = { j: +v[0], start: v[1] === "s" }; plotRefresh(ps.dataset.pk, +ps.dataset.i); return; }
+  const pn = e.target.closest("[data-pn]");
+  if (pn && S.cur && S.cur.stage !== "solved") {
+    const k = pn.dataset.pk, i = +pn.dataset.i, p = inst().parts[i], H = plotGet(p, S.cur.inp, k)[plotSel.j], d = pn.dataset.pn;
+    let t = H[1], sv = plotSel.start ? H[0] : H[2];
+    if (d === "u") sv += 0.5; else if (d === "d") sv -= 0.5; else if (d === "l") t -= 0.25; else if (d === "r") t += 0.25;
+    plotSet(k, i, plotSel.j, plotSel.start, t, sv); save();
+  }
+});
+function plotBig(i) {
+  const k = "p" + i, p = inst().parts[i];
+  const chip = (j, st) => `<button class="pchip ${plotSel.j === j && plotSel.start === st ? "sel" : ""}" data-psel="${j}${st ? "s" : "e"}" data-pk="${k}" data-i="${i}" style="--c:${PLC[j]}"><i></i>${p.who[j]} · ${st ? "Start" : "2. Punkt"}</button>`;
+  const pad = `<div class="pnav"><button class="btn icon" data-pn="l" data-pk="${k}" data-i="${i}" aria-label="früher">◀</button><div class="pud"><button class="btn icon" data-pn="u" data-pk="${k}" data-i="${i}" aria-label="höher">▲</button><button class="btn icon" data-pn="d" data-pk="${k}" data-i="${i}" aria-label="tiefer">▼</button></div><button class="btn icon" data-pn="r" data-pk="${k}" data-i="${i}" aria-label="später">▶</button></div>`;
+  openDlg(`<div class="dh"><h2>Fahrten einzeichnen</h2><button class="btn pri" data-x>Fertig</button></div>
+    <div class="plotbigwrap"><div class="plot big" data-plot="${k}" data-i="${i}">${plotSVG(p, plotGet(p, S.cur.inp, k))}</div>
+    <div class="plotside"><p class="note">Tippe einen Punkt an und ziehe ihn. Oder wähle ihn hier und schiebe ihn mit den Pfeilen.</p><div class="pchips">${chip(0, true)}${chip(0, false)}${chip(1, true)}${chip(1, false)}</div>${pad}</div></div>`, () => { save(); render(); }, "full");
+}
+let liveT = null;
+document.addEventListener("input", e => {
+  const k = e.target.dataset && e.target.dataset.k;
+  if (k && S.cur && e.target.closest("#stage")) {
+    S.cur.inp[k] = e.target.value; e.target.classList.remove("right", "wrong");
+    const m = k.match(/^p(\d+)/); if (m && S.cur.fbk) { delete S.cur.fbk[m[1]]; setPfb(+m[1], ""); const mk = document.querySelector(`[data-part="${m[1]}"] .mark`); if (mk) mk.textContent = ""; }
+    save();
+    if (m && /^p\d+$/.test(k) && S.cur.stage === "parts") { clearTimeout(liveT); const el = e.target, i = +m[1]; const cn = S.cur.n + ":" + S.cur.seed; liveT = setTimeout(() => { if (!S.cur || S.cur.n + ":" + S.cur.seed !== cn || S.cur.stage !== "parts" || !el.isConnected) return; const pp = inst().parts[i]; if (!pp) return; const w = roundWarn(pp, i, S.cur.inp); el.classList.toggle("warn", !!w); setPfb(i, w, !!w); }, 700); }
+  }
+});
+document.addEventListener("change", e => {
+  const k = e.target.dataset && e.target.dataset.k;
+  if (k && S.cur && e.target.closest("#stage")) { S.cur.inp[k] = e.target.value; save(); }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.matches && e.target.matches("#stage input.in") && S.cur && S.cur.stage !== "solved") { e.preventDefault(); check(); }
+});
+document.addEventListener("click", e => {
+  const ts = e.target.closest("[data-tstep]");
+  if (ts && S.cur && S.cur.stage !== "solved") { const k = ts.dataset.k2, i = +k.slice(1); setTri(k, (parseNum(S.cur.inp[k]) || 0) + 0.1 * ts.dataset.tstep, i); save(); return; }
+  const t = e.target.closest("[data-act],[data-take],[data-undo]"); if (!t) return;
+  if (t.dataset.take) {
+    const n = +t.dataset.take; S.ask = S.ask.filter(x => x !== n);
+    if (S.cur && S.cur.stage === "solved") { toast("Wähle zuerst: nochmals in den Stapel oder abgeschlossen."); return; }
+    if (S.cur) S.stack.unshift(S.cur.n);
+    S.cur = null; takeCard(n); window.scrollTo({ top: 0 }); return;
+  }
+  if (t.dataset.undo) { const n = +t.dataset.undo; S.done = S.done.filter(x => x !== n); S.stack.push(n); save(); render(); toast(`Karte ${n} liegt wieder im Stapel.`); return; }
+  const a = t.dataset.act;
+  if (a === "check") check();
+  else if (a === "hint") { S.cur.hints = Math.min(3, S.cur.hints + 1); if (S.daily) S.daily.hints++; save(); render("hint"); }
+  else if (a === "sol") { S.cur.solSeen = true; if (S.daily) S.daily.sols++; save(); render("sol"); }
+  else if (a === "askall") { S.stack.push(...S.ask.filter(n => inNiv(n) && !S.stack.includes(n))); S.ask = []; save(); takeCard(); }
+  else if (a === "togsol") { S.cur.showSol = !S.cur.showSol; save(); render(S.cur.showSol ? "sol" : false); }
+  else if (a === "stack") dlgStack();
+  else if (a === "ask") { const n = S.cur.n; if (!S.ask.includes(n)) S.ask.push(n); if (S.daily) (S.daily.asked = S.daily.asked || []).push(n); S.cur = null; save(); takeCard(); toast(`Karte ${n} liegt im Fragen-Stapel. Zeig sie deiner Lehrperson.`); }
+  else if (a === "skip") { S.stack.push(S.cur.n); S.cur = null; save(); takeCard(); }
+  else if (a === "again") finishCard(false);
+  else if (a === "close") finishCard(true);
+  else if (a === "code") dlgCode();
+  else if (a === "niv") dlgNiveau();
+});
+$("#bNiv").onclick = () => dlgNiveau();
+$("#bCode").onclick = () => dlgCode();
+$("#bStack").onclick = () => dlgStack();
+$("#bSet").onclick = () => dlgSettings();
+$("#bFocus").onclick = () => { S.set.focus = !S.set.focus; save(); render(); };
+
+/* ---------- Dialoge ---------- */
+function openDlg(html, onClose, size) {
+  const ov = document.createElement("div"); ov.className = "ov"; ov.innerHTML = `<div class="dlg ${size || ""}" role="dialog" aria-modal="true">${html}</div>`;
+  $("#ovs").appendChild(ov);
+  ov.close = () => { ov.remove(); onClose && onClose(); };
+  ov.addEventListener("click", e => { if (e.target.closest("[data-x]")) ov.close(); });
+  return ov;
+}
+const dlgOpen = () => !!$("#ovs").children.length;
+function dlgNiveau(first) {
+  if (first && dlgOpen()) return;
+  const ov = openDlg(`<div class="dh"><h2>${first ? "Willkommen!" : "Niveau wählen"}</h2>${first ? "" : `<button class="btn icon" data-x aria-label="Schliessen">✕</button>`}</div>
+    <label class="namefield"><span>Dein Vorname</span><input class="in big" id="nm" maxlength="30" placeholder="z. B. Lara" value="${esc(S.name)}" autocomplete="off">
+    <small>Dein Name steht gross auf deinem Schnappschuss. Er wird nur auf diesem Gerät gespeichert.</small></label>
+    <div class="lvlbtns">
+      <button class="btn ${S.niv === "N1" ? "sel" : ""}" data-n="N1"><b>Niveau 1</b><small>Alle ${ORDER.length} Karten</small></button>
+      <button class="btn ${S.niv === "N2" ? "sel" : ""}" data-n="N2"><b>Niveau 2</b><small>${ORDER.filter(n => !CARD[n].n2h).length} Karten</small></button>
+      <button class="btn ${S.niv === "N2H" ? "sel" : ""}" data-n="N2H"><b>Niveau 2 + Horizont</b><small>${ORDER.length} Karten, ${ORDER.filter(n => CARD[n].n2h).length} als Horizont</small></button>
+    </div>
+    <p class="note">Kein Login nötig. Dein Fortschritt bleibt in diesem Browser.</p>
+    ${first ? `<button class="link" id="hasCode">${IC.cam}<span>Ich habe schon einen Schnappschuss oder Code</span></button>` : ""}`);
+  ov.querySelectorAll("[data-n]").forEach(b => b.onclick = () => {
+    S.name = ov.querySelector("#nm").value.trim().slice(0, 30); S.niv = b.dataset.n; rebuildStack(); save(); ov.close(); lastStars = null; render(true);
+  });
+  const hc = ov.querySelector("#hasCode"); if (hc) hc.onclick = () => { S.name = ov.querySelector("#nm").value.trim().slice(0, 30); ov.close(); dlgCode(); };
+}
+function applyFont() { document.body.style.setProperty("--fs", { s: "15px", m: "16px", l: "18px", xl: "20px" }[S.set.fs || "m"]); }
+function dlgSettings() {
+  const d = S.daily && S.daily.date === today() && S.daily.active ? S.daily : null;
+  const ov = openDlg(`<div class="dh"><h2>Einstellungen</h2><button class="btn icon" data-x aria-label="Schliessen">✕</button></div>
+    <div class="setgrid"><div>
+    <div class="srow"><b>Schriftgrösse</b><span class="seg" id="sFs">${[["s", "Klein"], ["m", "Normal"], ["l", "Gross"], ["xl", "Sehr gross"]].map(([k, t]) => `<button data-v="${k}" class="${(S.set.fs || "m") === k ? "on" : ""}">${t}</button>`).join("")}</span></div>
+    <label class="toggle"><input type="checkbox" id="sF" ${S.set.focus ? "checked" : ""}><span><b>Fokus-Modus</b><small>Nur die aktuelle Karte ist sichtbar.</small></span></label>
+    <label class="toggle"><input type="checkbox" id="sC" ${S.set.calm ? "checked" : ""}><span><b>Ruhige Darstellung</b><small>Ruhige Farben, keine Animationen.</small></span></label>
+    <label class="namefield" style="margin-top:12px"><span>Vorname</span><input class="in" id="sN" maxlength="30" value="${esc(S.name)}"><small>Wird nur auf diesem Gerät gespeichert.</small></label>
+    </div><div>
+    <div class="sbox"><b>🎯 Tages-Challenge</b><p class="note" style="margin:4px 0 8px">${d ? `Aktiv: ${goalTxt(d)} · ${pauseTxt(d)}` : "Setz dir ein Tagesziel mit Pausen. Der Tagesbericht lässt sich herunterladen."}</p>
+      <button class="btn" id="sDaily">${d ? "Anzeigen / ändern" : "Einrichten"}</button></div>
+    <div class="sbox"><b>Karten zurücksetzen</b><p class="note" style="margin:4px 0 8px">Abgeschlossene Karten kommen wieder in den Stapel – mit neuen Zahlen.</p>
+      <div class="rbtns"><button class="btn sm" data-r="all">Alle</button><button class="btn sm" data-r="a">nur α</button><button class="btn sm" data-r="b">nur β</button><button class="btn sm" data-r="g">nur γ</button></div>
+      <div class="note" id="rMsg" style="margin-top:6px"></div>
+      <button class="link" id="sWipe" style="color:var(--bad);margin-top:6px">Alles löschen (auch Name und Tages-Challenge)</button></div>
+    </div></div>
+    <div class="actions"><button class="btn pri" id="sOk">Fertig</button></div>`, null, "wide");
+  let fs = S.set.fs || "m";
+  ov.querySelectorAll("#sFs button").forEach(b => b.onclick = () => { fs = b.dataset.v; ov.querySelectorAll("#sFs button").forEach(x => x.classList.toggle("on", x === b)); S.set.fs = fs; applyFont(); });
+  const commit = () => {
+    S.set.focus = ov.querySelector("#sF").checked; S.set.calm = ov.querySelector("#sC").checked; S.set.fs = fs;
+    S.name = ov.querySelector("#sN").value.trim().slice(0, 30); save();
+  };
+  ov.querySelector("#sOk").onclick = () => { commit(); ov.close(); render(); };
+  ov.querySelector("#sDaily").onclick = () => { commit(); ov.close(); render(); dlgDaily(); };
+  let armed = null;
+  ov.querySelectorAll("[data-r]").forEach(b => b.onclick = () => {
+    const r = b.dataset.r, lab = r === "all" ? "alle" : "alle " + LV[r][0] + "-";
+    if (armed !== r) { armed = r; ov.querySelectorAll("[data-r]").forEach(x => x.classList.remove("on")); b.classList.add("on"); ov.querySelector("#rMsg").textContent = `Wirklich ${lab}Karten zurücksetzen? Nochmals auf «${b.textContent}» tippen.`; return; }
+    const ids = S.done.filter(n => r === "all" || CARD[n].lvl === r);
+    S.done = S.done.filter(n => !ids.includes(n)); ids.forEach(n => { delete S.stats[n]; }); S.stack.push(...ids.filter(inNiv));
+    armed = null; b.classList.remove("on"); save(); lastStars = null; render();
+    ov.querySelector("#rMsg").textContent = `${ids.length} Karte${ids.length === 1 ? "" : "n"} wieder im Stapel.`;
+  });
+  const wb = ov.querySelector("#sWipe"); let wArm = false;
+  wb.onclick = () => {
+    if (!wArm) { wArm = true; wb.textContent = "Wirklich alles löschen? Nochmals tippen"; return; }
+    S = fresh(); save(); ov.close(); lastStars = null; applyFont(); render(true);
+  };
+}
+
+/* ---------- Fortschrittscode ---------- */
+const B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+function chk(payload) { let c = 0x5A; for (const x of [payload >>> 24 & 255, payload >>> 16 & 255, payload >>> 8 & 255, payload & 255]) c = (c * 31 + x + 7) % 251; return c; }
+function encode() {
+  let bits = 0; ORDER.forEach(n => { if (S.done.includes(n)) bits |= 1 << (n - 1); });
+  const payload = ((1 << 30) | ({ N1: 0, N2: 1, N2H: 2 }[S.niv || "N1"] << 28) | bits) >>> 0;
+  let v = payload * 256 + chk(payload), s = "";
+  for (let i = 0; i < 8; i++) { s = B32[v % 32] + s; v = Math.floor(v / 32); }
+  return s;
+}
+function decode(code) {
+  let s = String(code).toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+  if (s.length === 8 + CFG.id.length && s.startsWith(CFG.id)) s = s.slice(CFG.id.length);
+  if (s.length !== 8) return null;
+  let v = 0; for (const ch of s) { const d = B32.indexOf(ch); if (d < 0) return null; v = v * 32 + d; }
+  const c = v % 256, payload = Math.floor(v / 256);
+  if (chk(payload) !== c || (payload >>> 30) !== 1) return null;
+  const niv = ["N1", "N2", "N2H"][(payload >>> 28) & 3]; if (!niv) return null;
+  return { niv, done: ORDER.filter(n => payload & (1 << (n - 1))) };
+}
+function applyCode(code, ask) {
+  const d = decode(code); if (!d) return false;
+  S.niv = d.niv; S.done = d.done; S.ask = (ask || []).filter(n => CARD[n] && !d.done.includes(n)); S.stack = []; S.cur = null; rebuildStack(); save(); lastStars = null; render(true);
+  toast(`Stand geladen: ${d.done.length} Karten abgeschlossen.`); return true;
+}
+function dlgCode() {
+  const code = encode(), has = !!S.niv;
+  const ov = openDlg(`<div class="dh"><h2>${IC.cam}<span>Schnappschuss</span></h2><button class="btn icon" data-x aria-label="Schliessen">✕</button></div>
+    <div class="cgrid2">
+    ${has ? `<div class="snap">
+      <p class="note" style="margin-top:0">Mach ein Foto von deinem Stand. Damit holst du ihn auf jedem Gerät zurück.</p>
+      <label class="namefield"><span>Name auf dem Bild</span><input class="in" id="cNm" maxlength="30" placeholder="Dein Vorname" value="${esc(S.name)}"><small>Wird nur auf diesem Gerät gespeichert.</small></label>
+      <div class="code" title="Dein Code">${[...code].map(c => `<span>${c}</span>`).join("")}</div>
+      <div class="actions"><button class="btn pri" id="cJpg">${IC.cam}<span>Schnappschuss speichern</span></button><button class="btn" id="cCopy">Code kopieren</button></div>
+      <div id="cPrev"></div></div>` : ""}
+    <div class="load">
+      <h3>Stand laden</h3>
+      <label class="btn drop">${IC.cam}<span>Schnappschuss (Bild) wählen</span><input type="file" id="cFile" accept="image/jpeg,.jpg,.jpeg" hidden></label>
+      <p class="note" style="margin:10px 0 6px">oder die 8 Zeichen eintippen:</p>
+      <div class="cboxes" id="cIn">${Array.from({ length: 8 }, (_, i) => `<input class="cbox" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Zeichen ${i + 1}">`).join("")}</div>
+      <div class="actions"><button class="btn pri" id="cLoad">Laden</button></div>
+      <div class="err" id="cErr"></div>
+      <p class="note">Beim Laden wird der Stand in diesem Browser ersetzt.</p>
+    </div></div>`, null, "wide");
+  const err = t => ov.querySelector("#cErr").textContent = t;
+  if (has) {
+    ov.querySelector("#cJpg").onclick = async () => {
+      S.name = ov.querySelector("#cNm").value.trim().slice(0, 30); save();
+      const blob = await progressJPEG(code);
+      const name = `Schnappschuss_${fileBase()}${S.name ? "_" + fileSafe(S.name) : ""}_${today()}.jpg`;
+      offerDownload(blob, name, ov.querySelector("#cPrev"));
+    };
+    ov.querySelector("#cCopy").onclick = () => copyText(code);
+  }
+  const boxes = [...ov.querySelectorAll(".cbox")];
+  const fill = (str, from) => { const cs = str.toUpperCase().replace(/[^0-9A-Z]/g, "").split(""); let i = from; for (const ch of cs) { if (i >= 8) break; boxes[i++].value = ch; } (boxes[Math.min(i, 7)]).focus(); };
+  boxes.forEach((b, i) => {
+    b.addEventListener("input", () => { const v = b.value; b.value = ""; if (v) fill(v, i); err(""); });
+    b.addEventListener("keydown", e => {
+      if (e.key === "Backspace" && !b.value && i > 0) { boxes[i - 1].value = ""; boxes[i - 1].focus(); e.preventDefault(); }
+      else if (e.key === "ArrowLeft" && i > 0) boxes[i - 1].focus(); else if (e.key === "ArrowRight" && i < 7) boxes[i + 1].focus();
+      else if (e.key === "Enter") ov.querySelector("#cLoad").click();
+    });
+    b.addEventListener("paste", e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData("text"); fill(t.replace(new RegExp("^" + CFG.id + "-?", "i"), ""), i); });
+  });
+  ov.querySelector("#cLoad").onclick = () => { if (applyCode(boxes.map(b => b.value).join(""))) ov.close(); else err("Dieser Code stimmt nicht. Prüfe ihn nochmals."); };
+  ov.querySelector("#cFile").onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    const bytes = new Uint8Array(await file.arrayBuffer()); let str = "";
+    for (let i = 0; i < bytes.length; i += 8192) str += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+    const m = str.match(new RegExp("LK" + CFG.id + ":(?:" + CFG.id + "-)?([0-9A-Z]{4}-?[0-9A-Z]{4})(?:;Q:([0-9,]*))?"));
+    if (m && applyCode(m[1], (m[2] || "").split(",").filter(Boolean).map(Number))) ov.close(); else err("In diesem Bild finde ich keinen Code (z. B. nach WhatsApp). Tippe die 8 Zeichen vom Bild ein.");
+  };
+}
+function copyText(t) {
+  const done = () => toast("Code kopiert.");
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => fallback());
+  else fallback();
+  function fallback() { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) { toast("Bitte den Code abschreiben."); } ta.remove(); }
+}
+const fileSafe = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9-]+/g, "_").replace(/^_|_$/g, "");
+
+/* ---------- Bilder (JPEG) ---------- */
+function canvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); return [c, x]; }
+function toJPEG(c, comment) {
+  return new Promise(res => c.toBlob(async b => {
+    if (!comment) return res(b);
+    const bytes = new Uint8Array(await b.arrayBuffer()), txt = new TextEncoder().encode(comment), len = txt.length + 2;
+    const seg = new Uint8Array([0xFF, 0xFE, len >> 8, len & 255, ...txt]);
+    res(new Blob([bytes.slice(0, 2), seg, bytes.slice(2)], { type: "image/jpeg" }));
+  }, "image/jpeg", 0.92));
+}
+function bars(x, X, Y, W) {
+  const col = { a: ["#4CAF50", "#EDF8EE"], b: ["#E0B21B", "#FFF6D6"], g: ["#8E63D2", "#F3EDFC"] };
+  ["a", "b", "g"].forEach((l, i) => {
+    const ids = ORDER.filter(n => CARD[n].lvl === l && inNiv(n)), d = ids.filter(n => S.done.includes(n)).length, y = Y + i * 54;
+    x.fillStyle = "#1B1E24"; x.font = "bold 24px sans-serif"; x.fillText(`${LV[l][0]} ${LV[l][1]}`, X, y + 26);
+    x.fillStyle = col[l][1]; x.fillRect(X + 140, y + 6, W, 26);
+    x.fillStyle = col[l][0]; x.fillRect(X + 140, y + 6, ids.length ? W * d / ids.length : 0, 26);
+    x.fillStyle = "#5A606B"; x.font = "22px sans-serif"; x.fillText(ids.length ? `${d} / ${ids.length}` : "–", X + 150 + W, y + 27);
+  });
+}
+function rr(x, X, Y, W, H, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
+function ringsImg(x, cx0, cy, R, gap) {
+  const col = { a: ["#22C55E", "#15803D"], b: ["#F59E0B", "#B45309"], g: ["#8B5CF6", "#6D28D9"] };
+  ["a", "b", "g"].forEach((l, i) => {
+    const ids = ORDER.filter(n => CARD[n].lvl === l && inNiv(n)), d = ids.filter(n => S.done.includes(n)).length, cx = cx0 + i * gap;
+    x.lineWidth = R * 0.26; x.lineCap = "round";
+    x.strokeStyle = "#EEF0F4"; x.beginPath(); x.arc(cx, cy, R, 0, 2 * Math.PI); x.stroke();
+    if (ids.length && d) { x.strokeStyle = col[l][0]; x.beginPath(); x.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * d / ids.length); x.stroke(); }
+    x.fillStyle = col[l][1]; x.font = `800 ${R * 0.8}px sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(LV[l][0], cx, cy + 2);
+    x.fillStyle = "#667085"; x.font = `600 ${R * 0.42}px sans-serif`; x.fillText(ids.length ? `${d} / ${ids.length}` : "–", cx, cy + R * 1.65);
+    x.fillText(LV[l][1], cx, cy + R * 2.2);
+  });
+  x.textAlign = "left"; x.textBaseline = "alphabetic";
+}
+function medalImg(x, cx, cy, l, got) {
+  const col = { a: "#22C55E", b: "#F59E0B", g: "#8B5CF6" }[l], r = 30;
+  x.save();
+  if (!got) x.globalAlpha = 0.22;
+  x.fillStyle = col;
+  x.beginPath(); x.moveTo(cx - 22, cy - 62); x.lineTo(cx - 6, cy - 62); x.lineTo(cx + 4, cy - 20); x.lineTo(cx - 10, cy - 20); x.fill();
+  x.beginPath(); x.moveTo(cx + 22, cy - 62); x.lineTo(cx + 6, cy - 62); x.lineTo(cx - 4, cy - 20); x.lineTo(cx + 10, cy - 20); x.fill();
+  const gr = x.createRadialGradient(cx - 9, cy - 9, 4, cx, cy, r);
+  gr.addColorStop(0, got ? "#FFE58A" : "#E5E7EB"); gr.addColorStop(1, got ? "#E0A10E" : "#9CA3AF");
+  x.fillStyle = gr; x.beginPath(); x.arc(cx, cy, r, 0, 2 * Math.PI); x.fill();
+  x.lineWidth = 3; x.strokeStyle = got ? "#B7800A" : "#9CA3AF"; x.beginPath(); x.arc(cx, cy, r - 6, 0, 2 * Math.PI); x.stroke();
+  x.fillStyle = "#fff"; x.font = "800 28px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(LV[l][0], cx, cy + 1);
+  x.restore(); x.textAlign = "left"; x.textBaseline = "alphabetic";
+}
+function progressJPEG(code) {
+  const [c, x] = canvas(1200, 900);
+  const g = x.createLinearGradient(0, 0, 1200, 900); g.addColorStop(0, "#EEF2FF"); g.addColorStop(1, "#F5F6FA"); x.fillStyle = g; x.fillRect(0, 0, 1200, 900);
+  x.shadowColor = "rgba(16,24,40,.12)"; x.shadowBlur = 40; x.shadowOffsetY = 12;
+  x.fillStyle = "#fff"; rr(x, 60, 50, 1080, 800, 36); x.fill(); x.shadowColor = "transparent";
+  x.fillStyle = "#3E63DD"; rr(x, 110, 100, 84, 84, 22); x.fill();
+  x.fillStyle = "#fff"; x.font = "800 34px sans-serif"; x.textAlign = "center"; x.fillText(CFG.kap, 152, 154); x.textAlign = "left";
+  x.fillStyle = "#667085"; x.font = "600 26px sans-serif"; x.fillText(`Schnappschuss · Lernkärtchen «${CFG.title}»`, 220, 132);
+  x.fillText(`${NIV[S.niv]} · ${dateCH(today())} · ${nowHM()} Uhr`, 220, 172);
+  x.fillStyle = "#161A23"; x.font = "800 96px sans-serif";
+  let nm = S.name || "Ohne Namen"; while (x.measureText(nm).width > 980 && nm.length > 3) nm = nm.slice(0, -2) + "…";
+  x.fillText(nm, 110, 320);
+  x.fillStyle = "#161A23"; x.font = "600 30px sans-serif";
+  x.fillText(`${S.done.filter(inNiv).length} von ${ORDER.filter(inNiv).length} Karten abgeschlossen`, 110, 380);
+  ringsImg(x, 200, 470, 58, 190);
+  ["a", "b", "g"].forEach((l, i) => { const ids = ORDER.filter(n => CARD[n].lvl === l && inNiv(n)); medalImg(x, 200 + i * 190, 676, l, ids.length > 0 && ids.every(n => S.done.includes(n))); });
+  x.fillStyle = "#EEF2FF"; rr(x, 700, 410, 380, 260, 28); x.fill();
+  x.fillStyle = "#3E63DD"; x.font = "700 24px sans-serif"; x.fillText("Dein Code", 740, 460);
+  x.font = "800 64px monospace"; x.fillText(code.slice(0, 4), 740, 550); x.fillText(code.slice(4), 740, 630);
+  if (S.ask.length) { x.fillStyle = "#FFF4E5"; rr(x, 110, 728, 980, 52, 16); x.fill(); x.fillStyle = "#B45309"; x.font = "700 25px sans-serif"; x.fillText(`✋ Fragen an die Lehrperson: Karte ${S.ask.join(", ")}`, 134, 763); }
+  x.fillStyle = "#98A2B3"; x.font = "21px sans-serif"; x.fillText("Laden: Auf der Lernseite «Schnappschuss» antippen und dieses Bild wählen oder den Code eintippen.", 110, 820);
+  return toJPEG(c, "LK" + CFG.id + ":" + code + (S.ask.length ? ";Q:" + S.ask.join(",") : ""));
+}
+function offerDownload(blob, name, prevEl) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a);
+  try { a.click(); } catch (e) { }
+  a.remove();
+  if (prevEl) prevEl.innerHTML = `<p class="note">Datei: ${esc(name)}. Startet kein Download, halte das Bild gedrückt (Tablet) oder klicke mit der rechten Maustaste darauf (Computer) und wähle «Bild speichern».</p><img class="prev" src="${url}" alt="${esc(name)}">`;
+}
+
+/* ---------- Tages-Challenge ---------- */
+function dailyRoll() {
+  if (S.daily && S.daily.date !== today()) {
+    const d = S.daily; S.hist.unshift({ date: d.date, goalType: d.goalType, goal: d.goal, solved: d.solved, closed: d.closed, activeSec: d.activeSec, pauses: d.pauses.length, reached: !!d.reachedAt });
+    S.hist = S.hist.slice(0, 30); S.daily = null; S.pause = null; save();
+  }
+}
+function goalTxt(d) { return d.goalType === "tasks" ? `${d.goal} Aufgaben` : `${d.goal} min Lernzeit`; }
+function goalProg(d) { return d.goalType === "tasks" ? d.solved / d.goal : d.activeSec / (d.goal * 60); }
+function pauseTxt(d) { return d.pType === "none" ? "keine Pausen" : `${d.pLen} min Pause ${d.pType === "tasks" ? `nach je ${d.pN === 1 ? "1 Aufgabe" : d.pN + " Aufgaben"}` : `alle ${d.pN} min`}`; }
+function dlgDaily() {
+  dailyRoll();
+  const d = S.daily;
+  if (d) {
+    const ov = openDlg(`<h2>Tages-Challenge</h2>
+      <p><b>Ziel:</b> ${goalTxt(d)} · ${pauseTxt(d)}</p>
+      <p>Geschafft: ${d.solved} Aufgaben (${d.closed} abgeschlossen) · Lernzeit ${dur(d.activeSec)} · ${d.pauses.length} Pausen ${d.reachedAt ? `<br><b style="color:var(--ok)">✓ Tagesziel erreicht um ${d.reachedAt}</b>` : ""}</p>
+      <div class="actions"><button class="btn pri" id="dRep">Tagesbericht als Bild (JPEG) herunterladen</button><button class="btn" id="dNew">Ziel ändern</button><button class="btn" id="dEnd">Challenge beenden</button><button class="btn" data-x>Schliessen</button></div>
+      <p class="note">Den Tagesbericht kannst du z. B. deinen Eltern zeigen.</p><div id="dPrev"></div>`);
+    ov.querySelector("#dRep").onclick = async () => offerDownload(await reportJPEG(), `Tagesbericht_${fileBase()}${S.name ? "_" + fileSafe(S.name) : ""}_${d.date}.jpg`, ov.querySelector("#dPrev"));
+    ov.querySelector("#dNew").onclick = () => { ov.close(); dlgDailySetup(); };
+    ov.querySelector("#dEnd").onclick = () => { d.active = false; S.pause = null; save(); ov.close(); render(); };
+    return;
+  }
+  dlgDailySetup();
+}
+function dlgDailySetup() {
+  const d = S.daily || {};
+  let gT = d.goalType || "tasks", pT = d.pType || "tasks";
+  const ov = openDlg(`<div class="dh"><h2>🎯 Tages-Challenge</h2><button class="btn icon" data-x aria-label="Schliessen">✕</button></div>
+    <p class="note" style="margin-top:0">Setz dir ein Ziel für heute und plane deine Pausen.</p>
+    <div class="drow"><b>Tagesziel</b><div><span class="seg" id="gSeg"><button data-v="tasks">Anzahl Aufgaben</button><button data-v="time">Lernzeit</button></span>
+      <span class="inrow"><input class="in sm" id="gN" inputmode="numeric" value="${d.goal || 8}"> <span id="gU"></span></span></div></div>
+    <div class="drow"><b>Pause nach</b><div><span class="seg" id="pSeg"><button data-v="tasks">Aufgaben</button><button data-v="time">Minuten</button><button data-v="none">keine Pause</button></span>
+      <span class="inrow" id="pRow">je <input class="in sm" id="pN" inputmode="numeric" value="${d.pN || 4}"> <span id="pU"></span></span></div></div>
+    <div class="drow" id="lRow"><b>Pausendauer</b><div><span class="inrow"><input class="in sm" id="pL" inputmode="numeric" value="${d.pLen || 3}"> Minuten</span></div></div>
+    <div class="err" id="dErr"></div>
+    <div class="actions"><button class="btn pri" id="dGo">Los geht's</button></div>`);
+  const upd = () => {
+    ov.querySelectorAll("#gSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === gT));
+    ov.querySelectorAll("#pSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === pT));
+    ov.querySelector("#gU").textContent = gT === "tasks" ? "Aufgaben" : "Minuten";
+    ov.querySelector("#pU").textContent = pT === "tasks" ? "Aufgaben" : "Minuten Lernzeit";
+    ov.querySelector("#pRow").classList.toggle("hidden", pT === "none"); ov.querySelector("#lRow").classList.toggle("hidden", pT === "none");
+  };
+  ov.querySelectorAll("#gSeg button").forEach(b => b.onclick = () => { gT = b.dataset.v; ov.querySelector("#gN").value = gT === "tasks" ? 8 : 20; upd(); });
+  ov.querySelectorAll("#pSeg button").forEach(b => b.onclick = () => { pT = b.dataset.v; ov.querySelector("#pN").value = pT === "tasks" ? 4 : 10; upd(); });
+  upd();
+  ov.querySelector("#dGo").onclick = () => {
+    const g = Math.round(parseNum(ov.querySelector("#gN").value)), pn = Math.round(parseNum(ov.querySelector("#pN").value)), pl = Math.round(parseNum(ov.querySelector("#pL").value));
+    if (!(g > 0 && g <= 300) || (pT !== "none" && !(pn > 0 && pl > 0 && pl <= 30))) { ov.querySelector("#dErr").textContent = "Bitte sinnvolle Zahlen eintragen (Pause höchstens 30 min)."; return; }
+    const old = S.daily && S.daily.date === today() ? S.daily : null;
+    S.daily = Object.assign(old || { date: today(), start: nowHM(), solved: 0, closed: 0, hints: 0, sols: 0, activeSec: 0, pauses: [], log: [], sinceT: 0, sinceS: 0, reachedAt: null },
+      { goalType: gT, goal: g, pType: pT, pN: pn, pLen: pl, active: true });
+    if (old && goalProg(S.daily) < 1) S.daily.reachedAt = null;
+    save(); ov.close(); render(); toast(`Ziel für heute: ${goalTxt(S.daily)}. Viel Erfolg!`);
+  };
+}
+function renderDaily() {
+  dailyRoll();
+  const d = S.daily, el = $("#dbar");
+  if (!d || !d.active || !S.niv) { el.classList.add("hidden"); return; }
+  el.classList.remove("hidden");
+  const p = Math.min(1, goalProg(d));
+  const val = d.goalType === "tasks" ? `${d.solved} / ${d.goal} Aufgaben` : `${dur(d.activeSec)} / ${d.goal}:00 min`;
+  let nx = "";
+  if (d.pType === "tasks") { const r = d.pN - d.sinceT; nx = `Pause nach ${r} ${r === 1 ? "Aufgabe" : "Aufgaben"}`; }
+  else if (d.pType === "time") nx = `Pause in ${dur(d.pN * 60 - d.sinceS)} min`;
+  el.innerHTML = `<div class="in2"><b>Tagesziel</b><div class="prog"><i style="width:${p * 100}%"></i></div><span>${val}${d.reachedAt ? " ✓" : ""}</span>
+    <span class="note">· ${nx}${d.goalType === "tasks" ? ` · Lernzeit ${dur(d.activeSec)}` : ""}</span><span style="flex:1"></span><button class="btn" id="dbRep">Tagesbericht</button></div>`;
+  $("#dbRep").onclick = () => dlgDaily();
+}
+function dailyLog(n, closed) {
+  const d = S.daily; if (!d || !d.active) return;
+  d.solved++; if (closed) d.closed++; d.sinceT++;
+  d.log.push({ t: nowHM(), n, hints: S.cur.hints, sol: S.cur.solSeen, closed });
+  checkGoal();
+}
+function checkGoal() {
+  const d = S.daily; if (!d || d.reachedAt || goalProg(d) < 1) return;
+  d.reachedAt = nowHM(); save();
+  setTimeout(() => {
+    const ov = openDlg(`<div style="text-align:center"><div style="font-size:3em">🎉</div><h2>Tagesziel erreicht!</h2>
+      <p>Du hast heute ${goalTxt(d)} geschafft. Super!</p></div><div id="gPrev"></div>
+      <div class="actions" style="justify-content:center"><button class="btn pri" id="gRep">Tagesbericht herunterladen</button><button class="btn" data-x>Weiterlernen</button></div>`);
+    ov.querySelector("#gRep").onclick = async () => offerDownload(await reportJPEG(), `Tagesbericht_${fileBase()}${S.name ? "_" + fileSafe(S.name) : ""}_${d.date}.jpg`, ov.querySelector("#gPrev"));
+  }, 300);
+}
+function maybePause() {
+  const d = S.daily; if (!d || !d.active || d.pType !== "tasks" || d.sinceT < d.pN) return false;
+  startPause(); return true;
+}
+function startPause() { S.pause = { start: Date.now(), len: S.daily.pLen * 60 }; save(); showPause(); }
+let pauseOv = null;
+function showPause() {
+  if (pauseOv || !S.pause) return;
+  const d = S.daily;
+  pauseOv = openDlg(`<div style="text-align:center"><div style="font-size:2.6em">🌿</div><h2>Zeit für eine Pause</h2>
+    <p>Du hast seit der letzten Pause ${d.pType === "tasks" ? `${plural(d.sinceT, "Aufgabe", "Aufgaben")} gelöst` : `${plural(d.pN, "Minute", "Minuten")} gelernt`}.</p>
+    <div class="pausebig" id="pT"></div>
+    <p class="note">Steh auf und streck dich · trink etwas Wasser · schau aus dem Fenster</p>
+    <div class="actions" style="justify-content:center"><button class="btn pri big" id="pGo" disabled>Weiterlernen</button></div>
+    <button class="link" id="pSkip">Pause überspringen (steht im Tagesbericht)</button></div>`);
+  pauseOv.querySelector("#pGo").onclick = () => endPause(false);
+  pauseOv.querySelector("#pSkip").onclick = () => endPause(true);
+  tickPause();
+}
+function tickPause() {
+  if (!pauseOv || !S.pause) return;
+  const left = S.pause.len - (Date.now() - S.pause.start) / 1000;
+  pauseOv.querySelector("#pT").textContent = left > 0 ? dur(Math.ceil(left)) : "0:00";
+  pauseOv.querySelector("#pGo").disabled = left > 0;
+}
+function endPause(skipped) {
+  const d = S.daily, secs = Math.round((Date.now() - S.pause.start) / 1000);
+  if (d) { d.pauses.push({ t: new Date(S.pause.start).getHours() + ":" + String(new Date(S.pause.start).getMinutes()).padStart(2, "0"), sec: secs, skipped }); d.sinceT = 0; d.sinceS = 0; }
+  S.pause = null; save(); const o = pauseOv; pauseOv = null; o.close();
+  if (!S.cur) takeCard(); else render();
+}
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+setInterval(() => {
+  dailyRoll();
+  if (S.pause) { if (!pauseOv) showPause(); tickPause(); return; }
+  const d = S.daily;
+  if (d && d.active && S.niv && !document.hidden && !dlgOpen() && S.cur) {
+    d.activeSec++; d.sinceS++;
+    if (d.pType === "time" && d.sinceS >= d.pN * 60) { startPause(); return; }
+    if (d.goalType === "time") checkGoal();
+    if (d.activeSec % 5 === 0) save();
+    renderDaily();
+  }
+}, 1000);
+function reportJPEG() {
+  const d = S.daily, log = d.log.slice(-14), H = 840 + log.length * 34;
+  const [c, x] = canvas(1000, H);
+  x.fillStyle = "#2D6FCC"; x.fillRect(0, 0, 1000, 90);
+  x.fillStyle = "#fff"; x.font = "bold 34px sans-serif"; x.fillText(`Tagesbericht · Lernkärtchen ${CFG.kapLang} «${CFG.title}»`, 36, 58);
+  let y = 140; const line = (t, bold, col) => { x.fillStyle = col || "#1B1E24"; x.font = `${bold ? "bold " : ""}25px sans-serif`; x.fillText(t, 36, y); y += 40; };
+  line(`${S.name || "Name: ________________"} · ${dateCH(d.date)} · ${NIV[S.niv]}`, true);
+  line(`Tagesziel: ${goalTxt(d)}  →  ${d.reachedAt ? "erreicht um " + d.reachedAt + " ✓" : "noch nicht erreicht (" + Math.round(goalProg(d) * 100) + " %)"}`, true, d.reachedAt ? "#2E7D32" : "#8A6400");
+  line(`Gelöste Aufgaben: ${d.solved} (davon ${d.closed} abgeschlossen)`);
+  line(`Lernzeit: ${dur(d.activeSec)} min · Start: ${d.start} Uhr`);
+  const sk = d.pauses.filter(p => p.skipped).length;
+  line(`Pausen: ${d.pauses.length}${d.pauses.length ? ` (zusammen ${dur(d.pauses.reduce((s, p) => s + p.sec, 0))} min${sk ? `, ${sk} übersprungen` : ""})` : ""}`);
+  line(`Geplant: ${pauseTxt(d)}`);
+  line(`Tipps benutzt: ${d.hints} · Lösung angesehen: ${d.sols}`);
+  if ((d.asked || []).length) line(`Fragen an die Lehrperson: Karte ${[...new Set(d.asked)].join(", ")}`, true, "#B45309");
+  y += 10; x.fillStyle = "#5A606B"; x.font = "bold 22px sans-serif"; x.fillText("Stand aller Karten", 36, y); y += 14;
+  bars(x, 36, y, 420); y += 190;
+  x.fillStyle = "#5A606B"; x.font = "bold 22px sans-serif"; x.fillText(log.length ? `Heute gelöst${d.log.length > log.length ? " (die letzten 14)" : ""}` : "Heute noch keine Aufgabe gelöst.", 36, y); y += 36;
+  x.font = "22px sans-serif";
+  for (const e of log) {
+    const c0 = CARD[e.n];
+    x.fillStyle = "#1B1E24"; x.fillText(`${e.t}   Karte ${e.n} · ${LV[c0.lvl][0]} · ${c0.title}`, 36, y);
+    x.fillStyle = "#5A606B"; x.fillText(`${e.hints ? e.hints + " Tipp" + (e.hints > 1 ? "s" : "") : "ohne Tipp"}${e.sol ? ", Lösung angesehen" : ""} · ${e.closed ? "abgeschlossen" : "nochmals"}`, 620, y);
+    y += 34;
+  }
+  x.fillStyle = "#8A909A"; x.font = "18px sans-serif"; x.fillText(`Erstellt am ${dateCH(today())} um ${nowHM()} Uhr`, 36, H - 24);
+  return toJPEG(c, "LK" + CFG.id + "-REPORT:" + encode());
+}
+
+/* ---------- Kleinkram ---------- */
+let toastT;
+function toast(t) {
+  document.querySelectorAll(".toast").forEach(e => e.remove());
+  const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.appendChild(e);
+  clearTimeout(toastT); toastT = setTimeout(() => e.remove(), 3500);
+}
+(function init() {
+  let inFrame = true; try { inFrame = window.self !== window.top; } catch (e) { }
+  if (inFrame && /^https?:/.test(location.protocol)) { const b = $("#bTab"); b.href = location.href; b.classList.remove("hidden"); }
+  dailyRoll();
+  if (S.niv) rebuildStack();
+  if (S.cur && !CARD[S.cur.n]) S.cur = null;
+  save(); render(true);
+  if (S.pause) showPause();
+})();
+
+</script>
+</body>
+</html>
